@@ -1,6 +1,6 @@
 -- Configuration for table-nvim
--- Automatic table formatting and alignment for Markdown tables
--- Plugin automatically handles *.md and *.mdx files via built-in autocmds
+-- Automatic table formatting and alignment for Markdown tables.
+-- The plugin attaches on FileType for each listed filetype, including Quarto.
 
 local ok, table_nvim = pcall(require, "table-nvim")
 if not ok then
@@ -8,61 +8,26 @@ if not ok then
 	return
 end
 
--- Set up table-nvim with configuration
--- The plugin automatically:
--- - Formats tables on InsertLeave for *.md and *.mdx files
--- - Sets up keymaps on BufEnter for *.md and *.mdx files
+-- A previous config registered this group for *.qmd and called utils.get_tbl_root.
+-- Clearing it covers a config reload; a fresh start never creates the group.
+pcall(vim.api.nvim_del_augroup_by_name, "table-nvim-extended")
+
+-- Quarto documents contain Markdown tables. Listing the filetype lets the
+-- plugin format them on InsertLeave. A separate callback used to call
+-- utils.get_tbl_root, which this plugin no longer exports.
 table_nvim.setup({
 	-- Insert a space around column separators (e.g., "| col |" instead of "|col|")
 	padd_column_separators = true,
-	-- Key mappings use defaults (see plugin README for available mappings)
-	-- Default mappings: <TAB>/<S-TAB> for navigation, <A-k>/<A-j> for rows, etc.
+	filetypes = { "markdown", "mdx", "quarto" },
 })
 
--- Extend support for Quarto files (*.qmd) which use markdown syntax
--- The plugin's internal modules are used to replicate functionality for additional filetypes
-local ok_utils, utils = pcall(require, "table-nvim.utils")
-local ok_mdtable, MdTable = pcall(require, "table-nvim.md_table")
-local ok_maps, maps = pcall(require, "table-nvim.keymaps")
+-- Custom key mappings under <leader>Kt for table operations.
+-- These sit alongside the plugin's default Alt-key mappings.
 local ok_edit, edit = pcall(require, "table-nvim.edit")
 local ok_nav, nav = pcall(require, "table-nvim.nav")
 
-if ok_utils and ok_mdtable and ok_maps then
+if ok_edit and ok_nav then
 	local api = vim.api
-	local ts = vim.treesitter
-
-	local extended_group = api.nvim_create_augroup("table-nvim-extended", { clear = true })
-
-	-- Format tables on InsertLeave for Quarto files
-	api.nvim_create_autocmd({ "InsertLeave" }, {
-		group = extended_group,
-		pattern = { "*.qmd" },
-		callback = function()
-			local root = utils.get_tbl_root(ts.get_node())
-			if not root then
-				return
-			end
-			MdTable:new(root):render()
-		end,
-		desc = "Table-nvim: Format tables in Quarto files",
-	})
-
-	-- Set up keymaps on BufEnter for Quarto files
-	api.nvim_create_autocmd({ "BufEnter" }, {
-		group = extended_group,
-		pattern = { "*.qmd" },
-		callback = function(opts)
-			maps.set_keymaps(opts.buf)
-		end,
-		desc = "Table-nvim: Set up keymaps for Quarto files",
-	})
-end
-
--- Set up custom key mappings under <leader>Kt for table operations
--- These mappings work in markdown and quarto files
-if ok_utils and ok_mdtable and ok_edit and ok_nav then
-	local api = vim.api
-	local ts = vim.treesitter
 
 	local keymap_group = api.nvim_create_augroup("TableNvimKeymaps", { clear = true })
 
@@ -78,19 +43,16 @@ if ok_utils and ok_mdtable and ok_edit and ok_nav then
 	local function setup_table_keymaps(bufnr)
 		-- Format/realign table
 		vim.keymap.set("n", "<leader>Ktf", function()
-			local root = utils.get_tbl_root(ts.get_node())
-			if root then
-				MdTable:new(root):render()
-			end
+			table_nvim.render()
 		end, { buffer = bufnr, desc = "Format table" })
 
-		-- Navigation
+		-- Navigation. move() now takes a direction object; use the wrappers.
 		vim.keymap.set("n", "<leader>Ktn", function()
-			nav.move(true)
+			nav.move_next()
 		end, { buffer = bufnr, desc = "Next cell" })
 
 		vim.keymap.set("n", "<leader>Ktp", function()
-			nav.move(false)
+			nav.move_prev()
 		end, { buffer = bufnr, desc = "Previous cell" })
 
 		-- Row operations

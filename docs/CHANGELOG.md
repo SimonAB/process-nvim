@@ -35,6 +35,7 @@
 - Prefer `~/SynologyDrive/Software/Forge` for Forge navigation, retaining `FORGE_DIR` and the older location as fallbacks.
 
 ### Markdown
+- Format Quarto tables through table-nvim’s `filetypes` list. The plugin no longer exports `utils.get_tbl_root`, which the `*.qmd` InsertLeave callback was calling.
 - Fill empty inline image descriptions from filename stems on save, including Obsidian notes, R Markdown and Quarto. Preserve existing descriptions, destinations and titles; skip frontmatter, code and comments. Uses Neovim’s incremental Markdown parser without external scripts or model calls.
 
 ### File search
