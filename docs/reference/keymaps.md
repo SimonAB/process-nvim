@@ -167,6 +167,7 @@ Project root is resolved by `core.typst-project`: `TYPST_ROOT` if set, else the 
 
 <Leader>Qp      " Quarto preview
 <Leader>Qc      " Close Quarto preview
+<Leader>Qk      " Kill Quarto Julia workers / preview (stale exit code 1)
 <Leader>QRh     " Render to HTML
 <Leader>QRp     " Render to PDF
 <Leader>QRw     " Render to Word

@@ -391,7 +391,7 @@ end, { desc = "Description" })
 | `<leader>O` | Obsidian operations | `<leader>On` = New note |
 | `<leader>O!` | Obsidian callouts | `<leader>O!n` = Note callout |
 | `<leader>CU` | Plugin updates (vim.pack) | `<leader>CUa` = Update all |
-| `<leader>Q` | Quarto operations | `<leader>Qp` = Preview |
+| `<leader>Q` | Quarto operations | `<leader>Qp` = Preview; `<leader>Qk` = Kill Quarto Julia workers |
 | `<leader>S` | Search operations | `<leader>Sp` = Search in project |
 | `<leader>T` | Terminal operations | `<leader>Tt` = Toggle terminal |
 | `<leader>W` | Window operations | `<leader>Wh` = Decrease width |

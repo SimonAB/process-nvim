@@ -372,6 +372,60 @@ local function quarto_render_all()
 	})
 end
 
+---List Quarto engine / preview processes that commonly leave preview exit code 1.
+---@return string[]
+local function list_quarto_engine_processes()
+	local listed = vim.fn.systemlist(
+		"pgrep -lf 'quartonotebookrunner|QuartoNotebookRunner|quarto preview' 2>/dev/null"
+	)
+	local lines = {}
+	for _, line in ipairs(listed) do
+		if line ~= "" then
+			table.insert(lines, line)
+		end
+	end
+	return lines
+end
+
+---Kill stale Quarto Julia notebook runners and preview jobs.
+---Leaves interactive REPLs and unrelated Julia sessions alone.
+local function kill_quarto_engine_workers()
+	local ok_quarto, quarto = pcall(require, "quarto")
+	if ok_quarto and quarto.quartoClosePreview then
+		pcall(quarto.quartoClosePreview)
+	end
+
+	local before = list_quarto_engine_processes()
+	if #before == 0 then
+		vim.notify("No Quarto Julia runners or preview processes found", vim.log.levels.INFO)
+		return
+	end
+
+	-- Narrow patterns: do not match ordinary REPL / studio Julia sessions.
+	vim.fn.system(
+		"pkill -f 'quartonotebookrunner|QuartoNotebookRunner' 2>/dev/null; "
+			.. "pkill -f 'quarto preview' 2>/dev/null; true"
+	)
+	vim.wait(400)
+	local after = list_quarto_engine_processes()
+	local killed = math.max(0, #before - #after)
+	if #after == 0 then
+		vim.notify(
+			string.format("Killed %d Quarto engine/preview process(es); retry <leader>Qp", killed),
+			vim.log.levels.INFO
+		)
+	else
+		vim.notify(
+			string.format(
+				"Killed %d Quarto process(es); %d still running — check :messages / Activity Monitor",
+				killed,
+				#after
+			),
+			vim.log.levels.WARN
+		)
+	end
+end
+
 ---Toggle a vertical terminal: hide if visible, otherwise show/create.
 local function toggle_terminal_vertical_smart()
 	if vim.fn.mode() == "t" then
@@ -1377,6 +1431,7 @@ end, { desc = "Open image/PDF attachment externally" })
 -- Quarto
 map("n", "<leader>Qp", quarto_operation("quartoPreview"), { desc = "Quarto preview" })
 map("n", "<leader>Qc", quarto_operation("quartoClosePreview"), { desc = "Close Quarto preview" })
+map("n", "<leader>Qk", kill_quarto_engine_workers, { desc = "Kill Quarto Julia workers" })
 map("n", "<leader>QRh", quarto_render_to_format("html", "HTML"), { desc = "Render to HTML" })
 map("n", "<leader>QRp", quarto_render_to_format("pdf", "PDF"), { desc = "Render to PDF" })
 map("n", "<leader>QRw", quarto_render_to_format("docx", "Word"), { desc = "Render to Word" })

@@ -2,6 +2,9 @@
 
 ## [Latest] - Neovim 0.13-dev adoption
 
+### Quarto
+- Add `<leader>Qk` to kill stale Quarto Julia notebook runners and `quarto preview` jobs (common cause of preview exit code 1), without touching interactive REPLs or other Julia sessions. Close the quarto-nvim preview buffer first, then retry `<leader>Qp`.
+
 ### Obsidian image paste
 - Add two blank lines after `<leader>Op` only when the plugin inserts an image. Leave the buffer unchanged for empty clipboards or cancelled pastes, and show command errors instead of hiding them behind a fallback attempt.
 
