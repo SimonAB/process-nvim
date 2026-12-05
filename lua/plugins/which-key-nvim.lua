@@ -169,6 +169,7 @@ if ok then
 		-- Julia-specific operations
 		{ "<leader>J", group = "Julia" },
 		{ "<leader>Jl", "<cmd>JuliaLspUpdate<cr>", desc = "Update LanguageServer.jl" },
+		{ "<leader>Jb", "<cmd>JuliaLspBuildSysimage<cr>", desc = "Build LanguageServer sysimage" },
 		-- Mason operations (enhanced with batch operations)
 		{ "<leader>M", group = "Mason" },
 		{ "<leader>MA", function()

@@ -138,15 +138,25 @@ end
 ---@return string[]
 local function build_julia_lsp_cmd(project_env, root_dir)
 	-- ARGS carries paths literally, including spaces, quotes and Julia's dollar syntax.
-	return {
+	local command = {
 		"julia",
 		"--project=" .. project_env,
 		"--startup-file=no",
 		"--history-file=no",
 		"-e",
-		"using LanguageServer; LanguageServer.runserver()",
+		"using LanguageServer; "
+			.. "shim = get(ENV, \"NVIM_JULIA_LSP_SHIM\", \"\"); "
+			.. "isempty(shim) || include(shim); LanguageServer.runserver()",
 		root_dir,
 	}
+	local ok, sysimage = pcall(require, "core.julia-lsp-sysimage")
+	if ok then
+		local path = sysimage.get_path()
+		if path then
+			table.insert(command, 2, "--sysimage=" .. path)
+		end
+	end
+	return command
 end
 
 -- Note: Julia LSP is now started via autocommand below
@@ -209,23 +219,89 @@ end, { desc = "Install Julia LanguageServer.jl in @nvim-lspconfig environment" }
 
 -- Update LanguageServer.jl and its recorded dependencies
 vim.api.nvim_create_user_command("JuliaLspUpdate", function()
+  pcall(function()
+    require("core.julia-lsp-sysimage").reset_cache()
+  end)
   run_julia_lsp_job(
     'using Pkg; Pkg.instantiate(); Pkg.update("LanguageServer"); using LanguageServer',
     "Updating LanguageServer.jl in @nvim-lspconfig environment...",
-    "LanguageServer.jl updated successfully! Restart Neovim or reopen Julia files to use it.",
+    "LanguageServer.jl updated successfully! Restart Neovim or reopen Julia files. Rebuild the local sysimage with :JuliaLspBuildSysimage if you use one.",
     "Failed to update LanguageServer.jl. Run: julia --project=@nvim-lspconfig --startup-file=no -e 'using Pkg; Pkg.instantiate(); Pkg.update(\"LanguageServer\")'"
   )
 end, { desc = "Update LanguageServer.jl in @nvim-lspconfig environment" })
 
 -- Command to update LanguageServer.jl to dev version
 vim.api.nvim_create_user_command("JuliaLspUpdateDev", function()
+  pcall(function()
+    require("core.julia-lsp-sysimage").reset_cache()
+  end)
   run_julia_lsp_job(
     'using Pkg; Pkg.rm("LanguageServer"); Pkg.add(PackageSpec(name="LanguageServer", url="https://github.com/julia-vscode/LanguageServer.jl", rev="master")); Pkg.instantiate(); using LanguageServer',
     "Updating LanguageServer.jl to dev version (master branch)...",
-    "LanguageServer.jl updated to dev version! Restart Neovim and reopen Julia files.",
+    "LanguageServer.jl updated to dev version! Restart Neovim and reopen Julia files. Rebuild the local sysimage with :JuliaLspBuildSysimage if you use one.",
     "Failed to update LanguageServer.jl to dev version."
   )
 end, { desc = "Update LanguageServer.jl to dev version (master branch)" })
+
+-- Build or refresh the optional LanguageServer sysimage (PackageCompiler; minutes).
+vim.api.nvim_create_user_command("JuliaLspBuildSysimage", function()
+  local ok, sysimage = pcall(require, "core.julia-lsp-sysimage")
+  if not ok then
+    vim.notify("Could not load core.julia-lsp-sysimage", vim.log.levels.ERROR)
+    return
+  end
+  local output = sysimage.image_path()
+  local builder = vim.fn.stdpath("config") .. "/scripts/build-julia-lsp-sysimage.jl"
+  local project = vim.fn.expand("~/.julia/environments/nvim-lspconfig")
+  local trace = vim.fn.fnamemodify(output, ":h") .. "/precompile-trace.jl"
+  if vim.fn.filereadable(builder) ~= 1 then
+    vim.notify("Missing builder script: " .. builder, vim.log.levels.ERROR)
+    return
+  end
+  vim.fn.mkdir(vim.fn.fnamemodify(output, ":h"), "p")
+  local cmd = { "julia", "--startup-file=no", builder, output, project }
+  if vim.fn.filereadable(trace) == 1 then
+    table.insert(cmd, trace)
+  end
+  vim.notify(
+    "Building Julia LanguageServer sysimage (this can take several minutes)...",
+    vim.log.levels.INFO
+  )
+  vim.fn.jobstart(cmd, {
+    on_exit = function(_, exit_code)
+      if exit_code == 0 then
+        sysimage.reset_cache()
+        vim.notify(
+          "Julia LanguageServer sysimage ready at " .. output .. ". Reopen Julia files to use it.",
+          vim.log.levels.INFO
+        )
+      else
+        vim.notify(
+          "Julia LanguageServer sysimage build failed (exit " .. exit_code .. "). See :messages.",
+          vim.log.levels.ERROR
+        )
+      end
+    end,
+    on_stdout = function(_, data)
+      if data then
+        for _, line in ipairs(data) do
+          if line ~= "" then
+            print(line)
+          end
+        end
+      end
+    end,
+    on_stderr = function(_, data)
+      if data then
+        for _, line in ipairs(data) do
+          if line ~= "" then
+            print(line)
+          end
+        end
+      end
+    end,
+  })
+end, { desc = "Build local LanguageServer.jl sysimage for faster Julia LSP startup" })
 
 -- Command to check Julia LSP status
 vim.api.nvim_create_user_command('JuliaLspStatus', function()
@@ -386,9 +462,15 @@ vim.api.nvim_create_autocmd("FileType", {
     
     vim.lsp.start({
       name = 'julials',
+      cmd_env = {
+        NVIM_JULIA_LSP_SHIM = vim.g.julia_lsp_responsive == false and ""
+          or vim.fn.stdpath("config") .. "/scripts/julia-lsp-responsive.jl",
+      },
+      -- Reuse upstream package indexes before spawning local indexing processes.
+      settings = { julia = { symbolCacheDownload = true } },
       cmd = build_julia_lsp_cmd(project_env, root_dir),
       root_dir = root_dir,
-			on_attach = on_attach,
+      on_attach = on_attach,
       capabilities = _G.enhanced_lsp_capabilities or capabilities,
     })
   end,

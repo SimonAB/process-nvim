@@ -202,6 +202,8 @@ Table editing operations for markdown and quarto files (table-nvim):
 <Leader>Jrh     " Horizontal Julia REPL
 <Leader>Jrv     " Vertical Julia REPL
 <Leader>Jrf     " Floating Julia REPL
+<Leader>Jl      " Update LanguageServer.jl
+<Leader>Jb      " Build LanguageServer sysimage
 <Leader>Jp      " Project status
 <Leader>Ji      " Instantiate project
 <Leader>Ju      " Update project

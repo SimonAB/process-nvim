@@ -26,6 +26,10 @@
 - Route `K` through LSP hover before attachment as well, avoiding julia-vim’s shell lookup and its parse errors on keywords such as `using`.
 
 ### Julia LSP startup
+- Train completion and signature-help handlers alongside hover, bake the local shim into new images without reapplying it at launch, and invalidate images when its source changes.
+- Add a version-gated local responsiveness shim: queue diagnostics between files and bypass semantic analysis for `using`/`import` documentation. Keep diagnostic coverage and provide an opt-out while awaiting a future JETLS transition.
+- Add a repeatable startup/hover benchmark and allow sysimage builds to consume a trace of actual LSP requests, covering compilation left over after package loading.
+- Enable upstream symbol-cache downloads and optionally load a local LanguageServer sysimage, guarded by Julia-version, manifest and shim-hash checks (raw file SHA-256). Build or refresh with `:JuliaLspBuildSysimage`; `:JuliaLspUpdate` clears the in-session selection cache. See `scripts/README.md`.
 - Keep all filetype icons monochrome until an attached LSP is initialised, then show their normal colour. Refresh on attachment and detachment; buffers without an active LSP stay monochrome.
 - Start Julia LSP quietly so repeated filetype events cannot fill the dashboard with startup notices or trigger a “Press ENTER” prompt.
 - Use Blink’s current capability API so Julia completion items can resolve documentation.
