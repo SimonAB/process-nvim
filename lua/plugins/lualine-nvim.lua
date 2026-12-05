@@ -270,6 +270,21 @@ if ok then
 		return result.current .. "/" .. total .. " matches"
 	end
 
+	---Colour the filetype icon when any attached language server is ready.
+	---@return boolean
+	local function has_ready_lsp()
+		local bufnr = vim.api.nvim_get_current_buf()
+		if not vim.api.nvim_buf_is_valid(bufnr) then
+			return false
+		end
+		for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
+			if client.initialized and not client:is_stopped() then
+				return true
+			end
+		end
+		return false
+	end
+
 	---Force a statusline redraw for indicators that change outside the slow poll.
 	local function refresh_statusline()
 		pcall(function()
@@ -278,6 +293,11 @@ if ok then
 	end
 
 	local refresh_augroup = vim.api.nvim_create_augroup("LualineConditionalRefresh", { clear = true })
+	vim.api.nvim_create_autocmd({ "LspAttach", "LspDetach" }, {
+		group = refresh_augroup,
+		desc = "Refresh filetype icon when language server availability changes",
+		callback = function() vim.schedule(refresh_statusline) end,
+	})
 	vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
 		group = refresh_augroup,
 		desc = "Refresh statusline when macro recording starts or stops",
@@ -358,7 +378,8 @@ if ok then
 				{ stl_component(lualine_visual_selection) },
 				{ stl_component(lualine_search_count) },
 				{ stl_component(lualine_spell_lang) },
-				"filetype",
+				{ "filetype", colored = false, cond = function() return not has_ready_lsp() end },
+				{ "filetype", cond = has_ready_lsp },
 			},
 			lualine_y = { "progress" },
 			lualine_z = { "location" },

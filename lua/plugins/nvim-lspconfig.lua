@@ -45,10 +45,10 @@ do
 end
 
 -- Enhance capabilities only for specific servers that need them
-local blink_ok, blink_lsp = pcall(require, "blink.cmp.lsp")
+local blink_ok, blink_lsp = pcall(require, "blink.cmp")
 if blink_ok then
 	-- Create enhanced capabilities for servers that need full features
-	local enhanced_capabilities = blink_lsp.default_capabilities(vim.lsp.protocol.make_client_capabilities())
+	local enhanced_capabilities = blink_lsp.get_lsp_capabilities(capabilities)
 	enhanced_capabilities.textDocument.completion.completionItem.resolveSupport = {
 		properties = { "documentation", "detail", "additionalTextEdits" },
 	}
@@ -384,14 +384,11 @@ vim.api.nvim_create_autocmd("FileType", {
     local root_dir = found_root or vim.fn.fnamemodify(bufname, ':p:h')
     local project_env = "@nvim-lspconfig"
     
-    -- Notify user that LSP is starting (Julia LSP can take 15-20 seconds to initialize)
-    vim.notify("Starting Julia LSP... This may take 15-20 seconds to initialize.", vim.log.levels.INFO)
-    
     vim.lsp.start({
       name = 'julials',
       cmd = build_julia_lsp_cmd(project_env, root_dir),
       root_dir = root_dir,
-      on_attach = on_attach,
+			on_attach = on_attach,
       capabilities = _G.enhanced_lsp_capabilities or capabilities,
     })
   end,

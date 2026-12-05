@@ -14,6 +14,9 @@ local function check()
 	assert(ready, 'Julia LSP did not initialise; inspect :LspLog')
 	assert(#clients == 1, 'Expected exactly one Julia client')
 	local client = clients[1]
+	local resolve = client.capabilities.textDocument.completion.completionItem.resolveSupport
+	assert(resolve and vim.tbl_contains(resolve.properties, "documentation"),
+		'Completion must support resolving documentation')
 	assert(vim.uv.fs_realpath(client.config.cmd[#client.config.cmd]) == vim.uv.fs_realpath(test_dir),
 		'Incorrect project argument: ' .. vim.inspect(client.config.cmd))
 	assert(client.config.cmd[#client.config.cmd - 1]:find('LanguageServer.runserver()', 1, true),

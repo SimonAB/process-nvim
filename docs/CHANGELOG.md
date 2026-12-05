@@ -19,6 +19,14 @@
 ### LaTeX
 - Use `<localleader>lb` for a single latexmk build; retain `<localleader>ll` for continuous compilation.
 
+### Julia documentation
+- Route `K` through LSP hover before attachment as well, avoiding julia-vim’s shell lookup and its parse errors on keywords such as `using`.
+
+### Julia LSP startup
+- Keep all filetype icons monochrome until an attached LSP is initialised, then show their normal colour. Refresh on attachment and detachment; buffers without an active LSP stay monochrome.
+- Start Julia LSP quietly so repeated filetype events cannot fill the dashboard with startup notices or trigger a “Press ENTER” prompt.
+- Use Blink’s current capability API so Julia completion items can resolve documentation.
+
 ### LSP navigation
 - Apply buffer-local `gd` (go to definition) whenever a language server attaches, including Tinymist for Typst and the R language server, as well as Julia and Lua.
 
