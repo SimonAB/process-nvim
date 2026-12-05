@@ -1,74 +1,59 @@
--- Configuration for nvim-treesitter
--- Syntax highlighting and code parsing
+-- Configuration for nvim-treesitter (main rewrite: install + queries; highlighting is Neovim core).
+-- Old `require("nvim-treesitter.configs")` no longer exists — parsers must be installed via this API.
 
-local ok, treesitter = pcall(require, "nvim-treesitter.configs")
-if ok then
-	treesitter.setup({
-		ensure_installed = {
-			"lua", "vim", "vimdoc", "javascript", "typescript",
-			"python", "julia", "r", "bash", "json", "yaml",
-			"markdown", "html", "css", "scss", "latex", "bibtex",
-			"toml", "dockerfile", "gitignore", "comment", "regex",
-			"typst",
-			-- Bundled on Neovim 0.13+; keep listed so ensure_installed stays explicit.
-			"diff",
-		},
-		highlight = {
-			enable = true,
-			-- Enable additional vim regex highlighting to support spell checking regions
-			-- These filetypes need traditional syntax to define where spell check should look
-			additional_vim_regex_highlighting = {
-				"latex", "tex", "markdown",  -- Documents
-				"python", "r", "julia",       -- Data science languages
-				"javascript", "typescript",   -- Web languages
-				"html", "css",                -- Web markup
-				"bash", "sh",                 -- Shell scripts
-			},
-		},
-		indent = { enable = true },
-		-- Core 0.13 sibling maps: visual `]N` / `[N` expand to sibling nodes.
-		-- Do not remap them here — they would clash with textobject `]m` / `]]` moves.
-		incremental_selection = {
-			enable = true,
-			keymaps = {
-				init_selection = "<CR>",
-				node_incremental = "<CR>",
-				node_decremental = "<BS>",
-				scope_incremental = "<TAB>",
-			},
-		},
-		textobjects = {
-			enable = true,
-			select = {
-				enable = true,
-				lookahead = true,
-				keymaps = {
-					["af"] = "@function.outer",
-					["if"] = "@function.inner",
-					["ac"] = "@class.outer",
-					["ic"] = "@class.inner",
-				},
-			},
-			move = {
-				enable = true,
-				set_jumps = true,
-				goto_next_start = {
-					["]m"] = "@function.outer",
-					["]]"] = "@class.outer",
-				},
-				goto_next_end = {
-					["]M"] = "@function.outer",
-					["]["] = "@class.outer",
-				},
-				goto_previous_start = {
-					["[m"] = "@function.outer",
-					["[["] = "@class.outer",
-				},
-				goto_previous_end = {
-					["[M"] = "@function.outer",
-					["[]"] = "@class.outer",
-				},
-			},
-		},
-	})
+local ok, treesitter = pcall(require, "nvim-treesitter")
+if not ok then
+	return
 end
+
+treesitter.setup({
+	-- Prefer stdpath('data')/site so parsers sit on runtimepath ahead of bundled ones when needed.
+	install_dir = vim.fn.stdpath("data") .. "/site",
+})
+
+-- Languages used by editing, Quarto/otter chunks, and course materials.
+-- Bundled Neovim parsers (lua/vim/markdown/…) are listed so :TSUpdate keeps them current.
+local ensure_installed = {
+	"bash",
+	"bibtex",
+	"comment",
+	"css",
+	"diff",
+	"dockerfile",
+	"html",
+	"javascript",
+	"json",
+	"julia",
+	"latex",
+	"lua",
+	"markdown",
+	"markdown_inline",
+	"python",
+	"r",
+	"regex",
+	"scss",
+	"toml",
+	"typescript",
+	"typst",
+	"vim",
+	"vimdoc",
+	"yaml",
+}
+
+-- Async install is enough for interactive sessions; missing parsers are a no-op once present.
+treesitter.install(ensure_installed)
+
+-- Indent via treesitter when a parser is available for the buffer's language.
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("NvimTreesitterIndent", { clear = true }),
+	callback = function(args)
+		local lang = vim.treesitter.language.get_lang(args.match)
+		if not lang then
+			return
+		end
+		local has_parser = pcall(vim.treesitter.language.add, lang)
+		if has_parser then
+			vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
+	end,
+})

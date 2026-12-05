@@ -23,6 +23,7 @@ Dotfiles `bin/obsidian-headless-sync` (continuous `ob sync`) and `obsidian-headl
 | `build-julia-lsp-sysimage.jl` | Build a local LanguageServer sysimage using an isolated PackageCompiler environment |
 | `test-julia-lsp-sysimage.lua` | Check sysimage selection and safe fallback after Julia/package updates |
 | `test-julia-lsp.lua` | Check Julia LSP initialisation, literal project paths and hover |
+| `test-quarto-julia-lsp.lua` | Check otter + julials on Quarto `{julia}` chunks (root + hover) |
 | `test-config.sh` | Headless checks (e.g. CodeCompanion commands after plugin load) |
 | `test-markdown-preview.lua` | Markdown preview plugin smoke test |
 | `performance_test.lua` | Startup / load timing helper |
@@ -41,7 +42,12 @@ this repository root with the normal configuration loaded:
 nvim --headless -n -i NONE -c 'luafile scripts/test-julia-lsp.lua'
 nvim --headless -u NONE -i NONE -l scripts/test-julia-lsp-sysimage.lua
 nvim --headless -n -i NONE -c 'luafile scripts/test-julia-lsp-responsive.lua'
+nvim --headless -n -i NONE -c 'luafile scripts/test-quarto-julia-lsp.lua'
 ```
+
+Quarto Julia chunks need the `julia` treesitter parser (installed by
+`lua/plugins/nvim-treesitter.lua` via the new `nvim-treesitter` API). Without it,
+otter cannot see ` ```{julia} ` injections and LanguageServer never attaches.
 
 This requires `julia` on `PATH` and LanguageServer.jl in `@nvim-lspconfig`
 (`:JuliaLspInstall` installs it). The check allows 60 seconds for initialisation

@@ -3,7 +3,11 @@
 ## [Latest] - Neovim 0.13-dev adoption
 
 ### Quarto
+- Enable Julia LSP inside ` ```{julia} ` chunks via otter.nvim: install the julia treesitter parser (required for injection), prefer a nearby `julia/Project.toml` for Quarto `--project=../julia` layouts, and cover the path with `scripts/test-quarto-julia-lsp.lua`.
 - Add `<leader>Qk` to kill stale Quarto Julia notebook runners and `quarto preview` jobs (common cause of preview exit code 1), without touching interactive REPLs or other Julia sessions. Close the quarto-nvim preview buffer first, then retry `<leader>Qp`.
+
+### Treesitter
+- Migrate `nvim-treesitter` to the Neovim 0.12+ main API (`require("nvim-treesitter").install` / `setup`). The old `nvim-treesitter.configs` ensure_installed path was a no-op after the rewrite, so parsers such as `julia` were never installed and Quarto otter activation found no chunks. Textobject mappings from the old configs API are no longer registered here (use `nvim-treesitter-textobjects` if needed).
 
 ### Obsidian image paste
 - Add two blank lines after `<leader>Op` only when the plugin inserts an image. Leave the buffer unchanged for empty clipboards or cancelled pastes, and show command errors instead of hiding them behind a fallback attempt.

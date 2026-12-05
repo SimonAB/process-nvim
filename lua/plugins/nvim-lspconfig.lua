@@ -439,7 +439,36 @@ vim.api.nvim_create_user_command('JuliaLspHover', function()
   vim.notify("Hover request sent (waiting for response...)", vim.log.levels.INFO)
 end, { desc = "Test Julia LSP hover manually" })
 
--- Autocommand to start julials when Julia files are opened
+---Resolve the Julia project root for a buffer (including Quarto otter buffers).
+---At each ancestor, prefer `julia/Project.toml` (Quarto `--project=../julia` layout)
+---before a Project.toml in that directory, then fall back to `.git`.
+---@param bufname string
+---@return string
+local function julia_project_root(bufname)
+  local dir = vim.fs.dirname(bufname)
+  for _ = 1, 12 do
+    if not dir or dir == "" then
+      break
+    end
+    if vim.fn.filereadable(dir .. "/julia/Project.toml") == 1 then
+      return dir .. "/julia"
+    end
+    if vim.fn.filereadable(dir .. "/Project.toml") == 1
+      or vim.fn.filereadable(dir .. "/JuliaProject.toml") == 1
+    then
+      return dir
+    end
+    local parent = vim.fs.dirname(dir)
+    if parent == dir then
+      break
+    end
+    dir = parent
+  end
+  local util = require("lspconfig.util")
+  return util.root_pattern(".git")(bufname) or vim.fs.dirname(bufname)
+end
+
+-- Autocommand to start julials when Julia files are opened (including otter chunk buffers).
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("JuliaLanguageServer", { clear = true }),
   pattern = "julia",
@@ -454,10 +483,8 @@ vim.api.nvim_create_autocmd("FileType", {
     if bufname == "" then
       return -- Skip unnamed buffers
     end
-    
-    local util = require('lspconfig.util')
-    local found_root = util.root_pattern('Project.toml', 'JuliaProject.toml', '.git')(bufname)
-    local root_dir = found_root or vim.fn.fnamemodify(bufname, ':p:h')
+
+    local root_dir = julia_project_root(bufname)
     local project_env = "@nvim-lspconfig"
     
     vim.lsp.start({

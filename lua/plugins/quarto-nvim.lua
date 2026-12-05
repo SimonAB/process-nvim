@@ -1,6 +1,7 @@
 -- Configuration for quarto-nvim
 -- Quarto document authoring support with multi-language LSP via otter.nvim.
 -- Interactive chunk execution uses the Julia REPL send mappings (<C-c>), not Molten.
+-- Julia chunk LSP needs the julia treesitter parser (see lua/plugins/nvim-treesitter.lua).
 
 local ok, quarto = pcall(require, "quarto")
 if ok then
@@ -9,6 +10,7 @@ if ok then
 		closePreviewOnExit = true,
 		lspFeatures = {
 			enabled = true,
+			-- Match ```{julia} / ```{r} fences (not plain ```julia).
 			chunks = "curly",
 			languages = { "r", "python", "julia", "bash", "html" },
 			diagnostics = {
