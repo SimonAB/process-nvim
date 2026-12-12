@@ -13,7 +13,7 @@
 - Add two blank lines after `<leader>Op` only when the plugin inserts an image. Leave the buffer unchanged for empty clipboards or cancelled pastes, and show command errors instead of hiding them behind a fallback attempt.
 
 ### Typst / tinymist
-- Use a single system `tinymist` for LSP, CLI, and typst-preview (Homebrew on macOS, `pacman` on Arch/Omarchy). Drop Mason and typst-preview duplicate downloads; point `dependencies_bin.tinymist` at `PATH`.
+- Use a single system `tinymist` for LSP, CLI, and typst-preview via `core.platform.tinymist()` (Homebrew absolute path on macOS, pacman/`exepath` on Linux; Mason paths rejected). Mason never installs or enables tinymist; typst-preview is pinned through `tinymist_for_preview()` so it cannot download a second copy.
 
 ### Shared themes (experimental)
 - Read a shared light/dark theme selection for Neovim and refresh running instances. Coordinate with Ghostty and the current Rex pane through the parent dotfiles theme switcher; retain local defaults when no valid selection exists.

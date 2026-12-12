@@ -24,7 +24,7 @@ This installs the core academic servers:
 - **Markdown**: marksman
 - **JSON/YAML**: jsonls, yamlls
 
-**Typst (`tinymist`)** is not installed via Mason. Use the system package instead: `brew install tinymist` on macOS, or `sudo pacman -S tinymist` on Arch/Omarchy. Neovim enables it when `tinymist` is on `PATH`.
+**Typst (`tinymist`)** is not installed via Mason. Use the system package instead: `brew install tinymist` on macOS, or `sudo pacman -S tinymist` on Arch/Omarchy. Neovim resolves it through `core.platform.tinymist()` (Homebrew paths on macOS; non-Mason `exepath` on Linux) and enables the LSP when that binary exists.
 
 ### Full Install
 

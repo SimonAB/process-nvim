@@ -1,6 +1,7 @@
 -- Configuration for typst-preview-nvim
 -- Low latency Typst preview for Neovim
 
+local platform = require("core.platform")
 local typst_project = require("core.typst-project")
 
 local ok, typst_preview = pcall(require, "typst-preview")
@@ -13,9 +14,9 @@ if ok then
 		invert_colors = "auto",
 		follow_cursor = true,
 		extra_args = nil,
-		-- System tinymist (Homebrew on macOS, pacman on Arch/Omarchy); skip plugin download.
+		-- System tinymist only (see core.platform.tinymist); never Mason or plugin download.
 		dependencies_bin = {
-			tinymist = "tinymist",
+			tinymist = platform.tinymist_for_preview(),
 		},
 		get_root = typst_project.find_root,
 		-- Get main Typst file

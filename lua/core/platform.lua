@@ -30,6 +30,47 @@ function M.shell()
 	return vim.env.SHELL or "/bin/bash"
 end
 
+---Absolute path to system tinymist (Homebrew on macOS, pacman/system on Linux).
+---Never returns a Mason or typst-preview downloaded binary.
+---@return string|nil
+function M.tinymist()
+	if M.is_macos() then
+		for _, candidate in ipairs({ "/opt/homebrew/bin/tinymist", "/usr/local/bin/tinymist" }) do
+			if vim.fn.executable(candidate) == 1 then
+				return candidate
+			end
+		end
+		return nil
+	end
+
+	if vim.fn.executable("tinymist") ~= 1 then
+		return nil
+	end
+	local resolved = vim.fn.exepath("tinymist")
+	if resolved == "" then
+		return nil
+	end
+	-- PATH may still put Mason ahead of pacman; refuse that copy.
+	if resolved:find("/mason/bin/tinymist", 1, true) then
+		return nil
+	end
+	return resolved
+end
+
+---Tinymist path for typst-preview `dependencies_bin`.
+---Always returns a concrete path/name so the plugin does not download its own copy.
+---@return string
+function M.tinymist_for_preview()
+	local bin = M.tinymist()
+	if bin then
+		return bin
+	end
+	if M.is_macos() then
+		return "/opt/homebrew/bin/tinymist"
+	end
+	return "tinymist"
+end
+
 ---Detect system light/dark appearance (macOS `defaults`, Linux `gsettings`).
 ---@return "dark"|"light"
 function M.detect_system_theme()

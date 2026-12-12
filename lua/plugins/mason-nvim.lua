@@ -151,121 +151,122 @@ vim.defer_fn(function()
 		mason_lspconfig.setup({
 			-- Automatically install configured servers (with lspconfig)
 			automatic_installation = true, -- Enable auto-install for LSP servers
+			-- tinymist is Homebrew/pacman only — never install or enable via Mason.
+			automatic_enable = { exclude = { "tinymist" } },
 
-		-- Ensure these servers are installed (minimal set for startup)
-		ensure_installed = {
-			-- Core language servers for your academic workflow
-			-- "julials",           -- Julia language server (managed manually via nvim-lspconfig)
-			-- tinymist: system package (brew / pacman), not Mason
-			"pyright",           -- Python language server (preferred)
-			"texlab",            -- LaTeX language server
-			"lua_ls",            -- Lua language server
-			"bashls",            -- Bash language server
-			"jsonls",            -- JSON language server
-			"yamlls",            -- YAML language server
-			"marksman",          -- Markdown language server
-			"html",              -- HTML language server
-			"cssls",             -- CSS language server
-			"ts_ls", 			 -- TypeScript/JavaScript language server
-		},
+			-- Ensure these servers are installed (minimal set for startup)
+			ensure_installed = {
+				-- Core language servers for your academic workflow
+				-- "julials",           -- Julia language server (managed manually via nvim-lspconfig)
+				-- tinymist: system package (brew / pacman), not Mason
+				"pyright", -- Python language server (preferred)
+				"texlab", -- LaTeX language server
+				"lua_ls", -- Lua language server
+				"bashls", -- Bash language server
+				"jsonls", -- JSON language server
+				"yamlls", -- YAML language server
+				"marksman", -- Markdown language server
+				"html", -- HTML language server
+				"cssls", -- CSS language server
+				"ts_ls", -- TypeScript/JavaScript language server
+			},
 
-		-- Optional: Configure specific servers
-		handlers = {
-			-- Default handler for installing servers
-			function(server_name)
-				vim.lsp.enable(server_name)
-			end,
+			-- Optional: Configure specific servers
+			handlers = {
+				-- Default handler for installing servers
+				function(server_name)
+					vim.lsp.enable(server_name)
+				end,
 
+				-- Do not let Mason configure Julia; handled manually in nvim-lspconfig
+				["julials"] = function()
+					-- Explicitly do nothing - custom config in nvim-lspconfig.lua will handle it
+				end,
 
+				-- tinymist is system-managed (brew / pacman); never enable via Mason handlers
+				["tinymist"] = function() end,
 
-			-- Do not let Mason configure Julia; handled manually in nvim-lspconfig
-			["julials"] = function()
-				-- Explicitly do nothing - custom config in nvim-lspconfig.lua will handle it
-			end,
-
-			-- tinymist is system-managed (brew / pacman); never enable via Mason handlers
-			["tinymist"] = function()
-			end,
-
-			-- Custom handler for Python LSP
-			["pyright"] = function()
-				vim.lsp.config('pyright', {
-					settings = {
-						python = {
-							analysis = {
-								typeCheckingMode = "basic",
-								autoSearchPaths = true,
-								useLibraryCodeForTypes = true,
-								diagnosticMode = "workspace",
-							},
-						},
-					},
-				})
-				vim.lsp.enable('pyright')
-			end,
-
-			-- Custom handler for R LSP
-			["r-languageserver"] = function()
-				vim.lsp.config('r_language_server', {
-					settings = {
-						r = {
-							lsp = {
-								rich_documentation = false,
-							},
-						},
-					},
-				})
-				vim.lsp.enable('r_language_server')
-			end,
-
-			-- Custom handler for LaTeX LSP
-			["texlab"] = function()
-				vim.lsp.config('texlab', {
-					settings = {
-						texlab = {
-							auxDirectory = ".",
-							bibtexFormatter = "texlab",
-							build = {
-								executable = "latexmk",
-								args = {
-									"-lualatex",
-									"-interaction=nonstopmode",
-									"-synctex=1",
-									"-file-line-error",
-									"%f",
+				-- Custom handler for Python LSP
+				["pyright"] = function()
+					vim.lsp.config("pyright", {
+						settings = {
+							python = {
+								analysis = {
+									typeCheckingMode = "basic",
+									autoSearchPaths = true,
+									useLibraryCodeForTypes = true,
+									diagnosticMode = "workspace",
 								},
-								onSave = false,
-								forwardSearchAfter = false,
-							},
-							chktex = {
-								onOpenAndSave = false,
-								onEdit = false,
-							},
-							diagnosticsDelay = 300,
-							formatterLineLength = 80,
-							forwardSearch = {
-								executable = nil,
-								args = {},
-							},
-							latexFormatter = "latexindent",
-							latexindent = {
-								["local"] = nil,
-								modifyLineBreaks = false,
 							},
 						},
-					},
-				})
-				vim.lsp.enable('texlab')
-			end,
-		},
-	})
+					})
+					vim.lsp.enable("pyright")
+				end,
 
-		-- Typst LSP: Homebrew (macOS) or pacman (Arch/Omarchy), not Mason
-		if vim.fn.executable("tinymist") == 1 then
-			vim.lsp.enable("tinymist")
-		end
+				-- Custom handler for R LSP
+				["r-languageserver"] = function()
+					vim.lsp.config("r_language_server", {
+						settings = {
+							r = {
+								lsp = {
+									rich_documentation = false,
+								},
+							},
+						},
+					})
+					vim.lsp.enable("r_language_server")
+				end,
+
+				-- Custom handler for LaTeX LSP
+				["texlab"] = function()
+					vim.lsp.config("texlab", {
+						settings = {
+							texlab = {
+								auxDirectory = ".",
+								bibtexFormatter = "texlab",
+								build = {
+									executable = "latexmk",
+									args = {
+										"-lualatex",
+										"-interaction=nonstopmode",
+										"-synctex=1",
+										"-file-line-error",
+										"%f",
+									},
+									onSave = false,
+									forwardSearchAfter = false,
+								},
+								chktex = {
+									onOpenAndSave = false,
+									onEdit = false,
+								},
+								diagnosticsDelay = 300,
+								formatterLineLength = 80,
+								forwardSearch = {
+									executable = nil,
+									args = {},
+								},
+								latexFormatter = "latexindent",
+								latexindent = {
+									["local"] = nil,
+									modifyLineBreaks = false,
+								},
+							},
+						},
+					})
+					vim.lsp.enable("texlab")
+				end,
+			},
+		})
 	else
 		vim.notify("❌ Mason LSP Config not available - LSP server installation will be manual", vim.log.levels.WARN)
+	end
+
+	-- Typst LSP: system tinymist only (independent of Mason). See core.platform.tinymist().
+	local tinymist_bin = require("core.platform").tinymist()
+	if tinymist_bin then
+		vim.lsp.config("tinymist", { cmd = { tinymist_bin } })
+		vim.lsp.enable("tinymist")
 	end
 end, 500) -- Defer LSP setup for better startup performance
 
