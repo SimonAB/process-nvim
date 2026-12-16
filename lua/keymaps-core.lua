@@ -111,6 +111,14 @@ map("n", "<leader>|h", "<cmd>split<CR>", { desc = "Split Horizontal" })
 -- Toggle options (using Y prefix since T is for Terminal)
 map("n", "<leader>Yw", "<cmd>set wrap!<CR>", { desc = "Toggle wrap" })
 map("n", "<leader>Yn", "<cmd>set number!<CR>", { desc = "Toggle line numbers" })
+map("n", "<leader>Yl", function()
+	local ok, whitespace = pcall(require, "core.whitespace")
+	if ok then
+		whitespace.toggle()
+	else
+		vim.notify("core.whitespace not found", vim.log.levels.WARN)
+	end
+end, { desc = "Toggle hidden characters" })
 
 map("n", "<leader>Ys", "<cmd>set spell!<CR>", { desc = "Toggle spell check" })
 map("n", "<leader>Yse", function()
@@ -146,6 +154,8 @@ map("n", "<leader>Cs", function()
 		"keymaps-core",
 		"keymaps-plugins",
 		"plugins",
+		-- Holds the hidden-character colours; without this a reload keeps stale values.
+		"core.whitespace",
 	}
 
 	for _, module in ipairs(modules_to_clear) do

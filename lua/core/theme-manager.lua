@@ -736,6 +736,11 @@ function ThemeManager.setup_highlight_autocmd()
 		ThemeManager.apply_formatting_parity()
 		ThemeManager.apply_spell_undercurl()
 		ThemeManager.apply_flexoki_light_contrast()
+		-- After the Flexoki contrast pass, which darkens NonText and would undo the light marks.
+		local ok_whitespace, whitespace = pcall(require, "core.whitespace")
+		if ok_whitespace then
+			whitespace.apply_highlights()
+		end
 		if apply_cursor then
 			ThemeManager.apply_flexoki_cursor_highlights()
 		end

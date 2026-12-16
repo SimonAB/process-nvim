@@ -330,6 +330,7 @@ After `<C-c>`, the cursor jumps to the start of the next detected block when one
 <Leader>Yw      " Toggle word wrap
 <Leader>Yz      " Toggle Zen Mode (markdown writing)
 <Leader>Yn      " Toggle line numbers
+<Leader>Yl      " Toggle hidden characters (spaces, tabs, line ends)
 <Leader>Ys      " Toggle spell check
 <Leader>Yse     " Set spell language to English (British)
 <Leader>Ysf     " Set spell language to French

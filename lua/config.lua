@@ -35,6 +35,16 @@ if vim.fn.has("nvim-0.13") == 1 then
 end
 opt.conceallevel = 2 -- Enable concealment for Obsidian.nvim and VimTex
 
+-- Show spaces, tabs and line ends in faint theme-matched colours (toggle: <leader>Yl).
+do
+	local ok_whitespace, whitespace = pcall(require, "core.whitespace")
+	if ok_whitespace then
+		whitespace.setup()
+	else
+		vim.notify("core.whitespace not found", vim.log.levels.WARN)
+	end
+end
+
 -- Lualine owns mode, selection size, and search count; avoid duplicate echo on the last line.
 opt.showmode = false
 opt.showcmd = false

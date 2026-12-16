@@ -2,6 +2,9 @@
 
 ## [Latest] - Neovim 0.13-dev adoption
 
+### Hidden characters
+- Show spaces (`·`), tabs (`→`), non-breaking spaces (`␣`) and line ends (`↵`) in faint colours blended from each colourscheme's text and background, so the marks follow light and dark themes. Dashboards, trees, terminals, help and floats stay clean. Toggle with `<leader>Yl`; `core/whitespace.lua` owns the characters and colours.
+
 ### Quarto
 - Enable Julia LSP inside ` ```{julia} ` chunks via otter.nvim: install the julia treesitter parser (required for injection), prefer a nearby `julia/Project.toml` for Quarto `--project=../julia` layouts, and cover the path with `scripts/test-quarto-julia-lsp.lua`.
 - Add `<leader>Qk` to kill stale Quarto Julia notebook runners and `quarto preview` jobs (common cause of preview exit code 1), without touching interactive REPLs or other Julia sessions. Close the quarto-nvim preview buffer first, then retry `<leader>Qp`.
