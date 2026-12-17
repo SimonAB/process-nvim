@@ -178,6 +178,24 @@ Notes:
 - If a native build fails (for example `telescope-fzf-native.nvim`), restart Neovim after fixing
   your toolchain and run a plugin update again.
 
+### Private Files (Optional)
+
+Personal files that must not live in git are kept in a gitignored `private/` folder inside the
+configuration directory. Neovim starts without it, but custom spell dictionaries and any
+local-only settings will be missing.
+
+The author keeps the real files on a Synology Drive share and links `private/` to them, so git
+never sees them. To reproduce this on another machine:
+
+1. Install the Synology Drive client and let the shared folder finish syncing.
+2. Pull the configuration, then run `bash ~/dotfiles/setup_dotfiles_symlinks.sh`. It links
+   `config/nvim/private` to `~/SynologyDrive/etc/nvim-private`. Set `SYNOLOGY_DRIVE_ROOT` first if
+   the Drive folder lives elsewhere.
+3. Restart Neovim and check `:echo &spellfile` points inside `private/spell/`.
+
+Without Synology Drive, create `private/` yourself (for example `private/spell/`) and keep it out
+of version control. It is already listed in `.gitignore`.
+
 ## Document Processing Tools
 
 ### LaTeX Workflow
