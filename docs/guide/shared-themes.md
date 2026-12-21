@@ -74,7 +74,8 @@ background and foreground, such as `merino-light` and `ivory-gallery`.
 * Replies are re-requested on `FocusGained` and `VimResume`, so a theme changed in
   the Rex app, or by `rex-theme`, `switch.py --rex` or `set_theme`, is picked up when
   you return to the pane.
-* It does nothing outside Rex (it requires `REX_SESSION`). Set
+* Active by default on macOS inside Rex (requires `REX_BLOCK` or `REX_SESSION`).
+  Inert outside Rex and on Linux/Omarchy, where themes are managed OS-wide. Set
   `vim.g.rex_follow = false` to disable it.
 * Run `:RexFollow` to show the colours observed and the theme matched.
 * Themes not built into Rex, such as imported Ghostty palettes, do not match; Neovim

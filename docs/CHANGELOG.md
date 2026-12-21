@@ -23,7 +23,7 @@
 
 ### Rex themes
 - Generate 41 native colourschemes (`rex-<id>`) from Rex's built-in themes with `config/theme/rex-to-nvim.py`; the shared engine `core/rex-colorscheme.lua` maps each palette onto editor, syntax, Treesitter, diagnostic and diff groups, with comment contrast of at least about 3:1 on every theme.
-- Follow the theme of the current Rex pane by querying the terminal's colours (OSC 4, 10 and 11) and matching them to a generated scheme. Active only inside Rex; disable with `vim.g.rex_follow = false`; `:RexFollow` reports the match.
+- Follow the theme of the current Rex pane by querying the terminal's colours (OSC 4, 10 and 11) and matching them to a generated scheme. Active by default on macOS inside Rex (`REX_BLOCK` or `REX_SESSION`), and inert on Linux/Omarchy; disable with `vim.g.rex_follow = false`; `:RexFollow` reports the match.
 - Label `rex-*` schemes as dark or light in the theme picker. Add `scripts/test-rex-themes.lua`.
 
 ### LaTeX

@@ -4,7 +4,8 @@
 -- foreground (OSC 11 / 10) plus ANSI red and blue (OSC 4), recognise which Rex
 -- theme they belong to, and load the matching generated `rex-*` colourscheme.
 -- Red and blue exist because some themes share a background and foreground.
--- Does nothing outside Rex. Disable with `vim.g.rex_follow = false`.
+-- Does nothing outside Rex or on non-macOS systems (Omarchy manages themes
+-- OS-wide on Linux). Disable with `vim.g.rex_follow = false`.
 -- =============================================================================
 
 local RexFollow = {}
@@ -98,10 +99,21 @@ function RexFollow.query()
 		"\27]11;?" .. st .. "\27]10;?" .. st .. "\27]4;1;?" .. st .. "\27]4;4;?" .. st)
 end
 
+---Whether Neovim is running inside a Rex terminal pane on macOS.
+---On Linux/Omarchy, themes are managed OS-wide instead.
+---@return boolean
+local function in_rex()
+	local ok_platform, platform = pcall(require, "core.platform")
+	if not ok_platform or not platform.is_macos() then
+		return false
+	end
+	return vim.env.REX_BLOCK ~= nil or vim.env.REX_SESSION ~= nil
+end
+
 ---The Rex scheme the terminal currently matches, for `ThemeManager` to prefer.
 ---@return string|nil
 function RexFollow.current()
-	if vim.g.rex_follow == false or not vim.env.REX_SESSION then
+	if vim.g.rex_follow == false or not in_rex() then
 		return nil
 	end
 	return state.matched
@@ -109,7 +121,7 @@ end
 
 ---Start following the terminal. No-op outside Rex.
 function RexFollow.setup()
-	if vim.g.rex_follow == false or not vim.env.REX_SESSION then
+	if vim.g.rex_follow == false or not in_rex() then
 		return
 	end
 	group = vim.api.nvim_create_augroup("RexFollow", { clear = true })

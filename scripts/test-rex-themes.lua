@@ -2,7 +2,8 @@
 -- touching user settings. Run from `config/nvim`:
 --   nvim --headless -u NONE -l scripts/test-rex-themes.lua
 vim.opt.rtp:prepend(vim.fn.getcwd())
-vim.env.REX_SESSION = "test"
+vim.env.REX_BLOCK = "test"
+vim.env.REX_SESSION = nil
 
 local follow = require("core.rex-follow")
 local index = require("core.rex-index")
@@ -74,6 +75,7 @@ show("rex-merino-light")
 show("rex-whitby-bay")
 
 -- Outside Rex the follower stays inert.
+vim.env.REX_BLOCK = nil
 vim.env.REX_SESSION = nil
 assert(follow.current() == nil, "inert outside Rex")
 
