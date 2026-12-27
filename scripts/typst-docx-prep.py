@@ -130,7 +130,10 @@ def _rewrite_macros(text: str, mode: str, comments: list[dict[str, str]]) -> str
                             if res2 is not None:
                                 second_body_str, j = res2
 
-                tag = _extract_named_str(args_str, "tag") or "Action"
+                tag = _extract_named_str(args_str, "tag")
+                if not tag and body_str:
+                    tag = _extract_positional_str(args_str)
+                tag = tag or "Action"
                 title = _extract_named_str(args_str, "title") or _extract_named_str(args_str, "note")
                 pos_body = _extract_positional_str(args_str) if not body_str else None
                 effective_body = body_str if body_str else (pos_body or "")

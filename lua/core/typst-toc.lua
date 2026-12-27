@@ -90,7 +90,9 @@ local function parse_buffer(bufnr)
 				end
 
 				todo_n = todo_n + 1
-				local tag = extract_quoted(window, "tag") or "Action"
+				local tag = extract_quoted(window, "tag")
+					or window:match('^#todo%s*%(%s*"([^"]*)"%s*%)%s*%[')
+					or "Action"
 				local summary = extract_quoted(window, "title")
 					or extract_quoted(window, "note")
 					or extract_bracket_summary(window)

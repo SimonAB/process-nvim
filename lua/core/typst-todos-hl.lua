@@ -173,11 +173,13 @@ function M.refresh(bufnr)
 				end
 			end
 
+			local has_brackets = false
 			if j <= n and text:sub(j, j) == "[" then
 				local _, next_j = match_balanced(text, j, "[", "]")
 				if next_j > j then
+					has_brackets = true
 					j = next_j
-					-- Support 2-arg `#todo[prose][note]`
+					-- Support 2-arg `#todo[prose][note]` and `#todo("Tag")[prose][note]`
 					local k = j
 					while k <= n and text:sub(k, k):match("[ \t]") do
 						k = k + 1
@@ -192,7 +194,11 @@ function M.refresh(bufnr)
 			end
 
 			local end_offset = math.max(s, j - 1)
-			local tag = args_str:match('tag%s*:%s*"([^"]*)"') or "Action"
+			local tag = args_str:match('tag%s*:%s*"([^"]*)"')
+			if not tag and has_brackets then
+				tag = args_str:match('^%s*"([^"]*)"%s*$')
+			end
+			tag = tag or "Action"
 			local hl = hl_group_for(tag)
 
 			local r1, c1 = offset_to_row_col(line_starts, s)
