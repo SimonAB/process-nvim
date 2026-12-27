@@ -65,6 +65,12 @@ else
 	vim.notify("Markdown image label helper not found", vim.log.levels.WARN)
 end
 
+-- Highlight Typst #todo / #flag annotations using the 6-tag palette.
+local typst_hl_ok, typst_hl = pcall(require, "core.typst-todos-hl")
+if typst_hl_ok then
+	typst_hl.setup()
+end
+
 -- Keymaps are split to keep startup fast and predictable:
 -- - `keymaps-core` contains only plugin-independent mappings and is safe to load immediately.
 -- - `keymaps-plugins` contains mappings which call into plugins (Telescope, Mason, etc.).
