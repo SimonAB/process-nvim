@@ -65,10 +65,10 @@ def _extract_named_str(args: str, key: str) -> str | None:
 
 
 def _extract_positional_str(args: str) -> str | None:
-    s = args.strip()
-    if s.startswith('"') and s.endswith('"'):
-        return s[1:-1].replace('\\"', '"')
-    return None
+    m = re.match(r'\s*"((?:[^"\\]|\\.)*)"', args)
+    if not m:
+        return None
+    return m.group(1).replace('\\"', '"')
 
 
 def _strip_margin_todo_boilerplate(text: str) -> str:
