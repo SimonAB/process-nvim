@@ -137,7 +137,7 @@ local function render_toc(toc_buf, src_buf, todos_only)
 	local out = {
 		"Typst TOC (" .. mode_label .. ")",
 		"CR:jump  o:jump+close  t:filter  r:refresh  q:close",
-		string.rep("─", 44),
+		string.rep("─", 42),
 	}
 	local line_map = {}
 	local highlights = {}
@@ -205,7 +205,10 @@ function M.toggle(src_buf)
 	vim.wo[toc_win].number = false
 	vim.wo[toc_win].relativenumber = false
 	vim.wo[toc_win].signcolumn = "no"
-	vim.wo[toc_win].wrap = false
+	vim.wo[toc_win].spell = false
+	vim.wo[toc_win].wrap = true
+	vim.wo[toc_win].linebreak = true
+	vim.wo[toc_win].breakindent = true
 	vim.wo[toc_win].cursorline = true
 	vim.wo[toc_win].winfixwidth = true
 
