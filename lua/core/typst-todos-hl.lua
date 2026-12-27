@@ -196,7 +196,7 @@ function M.refresh(bufnr)
 			local end_offset = math.max(s, j - 1)
 			local tag = args_str:match('tag%s*:%s*"([^"]*)"')
 			if not tag and has_brackets then
-				tag = args_str:match('^%s*"([^"]*)"%s*$')
+				tag = args_str:match('^%s*"([^"]*)"')
 			end
 			tag = tag or "Action"
 			local hl = hl_group_for(tag)
