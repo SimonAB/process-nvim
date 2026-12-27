@@ -935,16 +935,46 @@ end
 ---Send text to the Julia REPL as bracketed paste.
 ---This prevents REPL line-editing features from mutating the payload (e.g. auto-closing `[`).
 ---@param text string
+---@return boolean sent
 local function send_to_julia_repl(text)
 	local job_id = get_julia_terminal_job_id()
 	if not job_id then
 		vim.notify("No Julia terminal found (open one with <leader>Jr*)", vim.log.levels.WARN)
-		return
+		return false
 	end
 
 	-- Bracketed paste: https://invisible-island.net/xterm/ctlseqs/ctlseqs.html (2004/2005)
 	local payload = "\27[200~" .. text .. "\27[201~"
-	vim.api.nvim_chan_send(job_id, payload)
+	local ok, err = pcall(vim.api.nvim_chan_send, job_id, payload)
+	if not ok then
+		vim.notify("Julia REPL send failed: " .. tostring(err), vim.log.levels.ERROR)
+	end
+	return ok
+end
+
+---Send whole lines in buffer order, even when the selection runs upwards.
+local function send_julia_lines()
+	local bufnr = vim.api.nvim_get_current_buf()
+	local win = vim.api.nvim_get_current_win()
+	if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_win_is_valid(win) then
+		return
+	end
+
+	-- The v mark tracks the live Visual anchor and equals the cursor in Normal mode.
+	local anchor, cursor = vim.fn.line("v"), vim.fn.line(".")
+	local first, last = math.min(anchor, cursor), math.max(anchor, cursor)
+	local lines = vim.api.nvim_buf_get_lines(bufnr, first - 1, last, false)
+	if not send_to_julia_repl(table.concat(lines, "\n") .. "\n") then
+		return
+	end
+
+	if vim.fn.mode() == "n" then
+		pcall(vim.cmd, "normal! j")
+	else
+		vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
+		local next_line = math.min(last + 1, vim.api.nvim_buf_line_count(bufnr))
+		vim.api.nvim_win_set_cursor(win, { next_line, 0 })
+	end
 end
 
 ---True when `line` starts a VS Code–style cell marker (`# %%`, `#%%`, optional spaces).
@@ -1139,7 +1169,9 @@ local function send_current_code_block()
 	for i = selection_start, selection_end do
 		code_lines[#code_lines + 1] = lines[i] or ""
 	end
-	send_to_julia_repl(table.concat(code_lines, "\n") .. "\n")
+	if not send_to_julia_repl(table.concat(code_lines, "\n") .. "\n") then
+		return
+	end
 
 	local next_block_start = nil
 	if block_type == "percent" and percent_jump then
@@ -1308,25 +1340,9 @@ map("n", "<C-t>", "<esc><cmd>ToggleTerm<CR>", { desc = "Toggle terminal" })
 map("t", "<C-t>", "<C-\\><C-N><cmd>ToggleTerm<CR>", { desc = "Toggle terminal from terminal" })
 map("t", "<Esc>", "<C-\\><C-N>", { desc = "Exit terminal mode" })
 
-map("n", "<C-i>", function()
-	send_to_julia_repl(vim.api.nvim_get_current_line() .. "\n")
-	pcall(vim.cmd, "normal! j")
-end, { desc = "Send current line to Julia REPL" })
+map("n", "<C-i>", send_julia_lines, { desc = "Send current line to Julia REPL" })
+map("x", "<C-i>", send_julia_lines, { desc = "Send selected lines to Julia REPL" })
 map("n", "<C-c>", send_current_code_block, { desc = "Send current code block to Julia REPL" })
-map("v", "<C-s>", function()
-	local start_pos = vim.fn.getpos("'<")
-	local end_pos = vim.fn.getpos("'>")
-	local start_line = start_pos[2]
-	local end_line = end_pos[2]
-	if start_line < 1 or end_line < 1 or end_line < start_line then
-		vim.notify("Invalid selection", vim.log.levels.WARN)
-		return
-	end
-
-	local bufnr = vim.api.nvim_get_current_buf()
-	local selected = vim.api.nvim_buf_get_lines(bufnr, start_line - 1, end_line, false)
-	send_to_julia_repl(table.concat(selected, "\n") .. "\n")
-end, { desc = "Send selection to Julia REPL" })
 
 map("n", "yic", yank_code_chunk, { desc = "Yank code chunk" })
 

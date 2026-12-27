@@ -21,7 +21,7 @@ if ok then
 				enabled = true,
 			},
 		},
-		-- Prefer toggleterm Julia REPL (<C-c> / <C-i> / <C-s>) over quarto-nvim runners.
+		-- Prefer the ToggleTerm Julia REPL (<C-c> / <C-i>) for chunks and selected lines.
 		codeRunner = {
 			enabled = false,
 			default_method = nil,

@@ -17,6 +17,7 @@ Dotfiles `bin/obsidian-headless-sync` (continuous `ob sync`) and `obsidian-headl
 | `test-telescope-modified.lua` | Check modification-date sorting and fuzzy-search delegation |
 | `test-markdown-image-alt.lua` | Check filename-derived image labels, code exclusions and save-time insertion |
 | `test-obsidian-paste.lua` | Check empty clipboard, command errors and successful image-paste spacing |
+| `test-julia-send.lua` | Check Julia line, selection and chunk mappings, pasted text and cursor movement |
 | `julia-lsp-responsive.jl` | Version-gated local shim for queued per-file diagnostics and keyword hover |
 | `test-julia-lsp-responsive.lua` | Check keyword hover, unopened-file diagnostics and clearing after edits |
 | `benchmark-julia-lsp.lua` | Measure readiness and first documentation response, optionally recording compilation |
@@ -31,7 +32,7 @@ Dotfiles `bin/obsidian-headless-sync` (continuous `ob sync`) and `obsidian-headl
 
 Do not commit `*.backup` copies of scripts; they are ignored via `.gitignore`.
 
-Run the file-search, dashboard and image-label checks above from the repository root with `nvim --headless -u NONE -i NONE -l scripts/<test>.lua`. The dashboard UI check uses the installed mini.nvim plugin.
+Run the file-search, dashboard, image-label and Julia send checks above from the repository root with `nvim --headless -u NONE -i NONE -l scripts/<test>.lua`. The dashboard UI check uses the installed mini.nvim plugin.
 
 ## Julia language server
 

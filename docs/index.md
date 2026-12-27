@@ -54,7 +54,7 @@ Further reading:
 ### Scientific coding
 
 - Julia REPL layouts: `<Leader>Jrh`, `<Leader>Jrv`, `<Leader>Jrf`
-- Send code: `<C-i>` (line), `<C-c>` (block), `<C-s>` (selection); `yic` yanks fenced or `# %%` chunks
+- Use `<C-i>` to send the current line or selected lines and `<C-c>` to send a block. Use `yic` to yank fenced or `# %%` chunks.
 - LSP: `gd`, `K`, `<Leader>Lf`, `<Leader>Ll`, `<Leader>Lr`
 
 ### Terminal

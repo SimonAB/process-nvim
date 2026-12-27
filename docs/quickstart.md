@@ -162,9 +162,8 @@ Press `<Space>H` to return Home. Use `a`–`e` for the newest text files across 
 <Space>Th            " Horizontal terminal
 <Space>Tv            " Vertical terminal
 <Space>Tf            " Floating terminal
-<Ctrl-i>             " Send line to Julia REPL
+<Ctrl-i>             " Send current line or selected lines to Julia REPL
 <Ctrl-c>             " Send code block to Julia REPL (fences, # %%, or ## section)
-<Ctrl-s>             " Send visual selection to Julia REPL (visual mode)
 yic                  " Yank fenced or # %% code chunk
 ```
 
@@ -354,13 +353,15 @@ Pkg.add("LanguageServer")
 
 ### Julia REPL Workflow
 
-1. Open Julia file: `nvim script.jl`
-2. Launch REPL: `<Space>Jrv` (vertical split)
-3. Send code:
-   - Current line: `<Ctrl-i>`
-   - Code block: `<Ctrl-c>` — Quarto `` ```{julia} `` fences, VS Code `# %%` cells, or `##` sections (see **docs/reference/keymaps.md**)
-   - Selection: `<Ctrl-s>` (visual mode)
-   - Yank chunk: `yic` (fenced or `# %%` only)
+1. Open a Julia file with `nvim script.jl`.
+2. Press `<Space>Jrv` to launch the REPL in a vertical split.
+3. Return to the file and press `<Ctrl-i>` to send the current line and move down one line.
+4. To send three lines together, move to the first line, press `V2j`, then press `<Ctrl-i>`.
+   The cursor moves to the line after the selection.
+
+Inside a Quarto chunk, a `# %%` cell or a `##` section, press `<Ctrl-c>` to
+[send the whole block](./reference/keymaps#send-code-to-julia-repl) without selecting it.
+Use `yic` to copy a fenced chunk or `# %%` cell.
 
 ### Project Management
 

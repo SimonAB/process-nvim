@@ -275,13 +275,15 @@ ToggleTerm is configured with `open_mapping` `<C-t>` (see `lua/plugins/toggleter
 When a Julia REPL is open (via `<Leader>Jr*`), you can send code directly:
 
 ```vim
-<C-i>           " Send current line to Julia REPL (normal mode)
+<C-i>           " Send the current line (Normal) or selected lines (Visual)
 <C-c>           " Send current code block to Julia REPL (normal mode)
-<C-s>           " Send visual selection to Julia REPL (visual mode)
 yic             " Yank current code chunk (fenced or # %%) to registers
 ```
 
-Note: these use bracketed paste to avoid REPL line-editing features mutating bracket characters.
+`<C-i>` sends whole lines in file order, even for a backwards, characterwise or rectangular selection. It leaves Visual mode and moves to the first line after the sent range, or stays on the last line at the end of the file.
+
+`<C-i>` and `<C-c>` use bracketed paste to prevent the REPL from inserting extra brackets.
+In Normal mode, `<C-s>` saves the file. In Visual mode, it is unassigned.
 
 **`<C-c>` block detection** (first match wins; marker lines are not sent):
 

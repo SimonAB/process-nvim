@@ -2,6 +2,9 @@
 
 ## [Latest] - Neovim 0.13-dev adoption
 
+### Julia REPL
+- `<C-i>` now sends the current line or the lines in the active Visual selection and advances the cursor. This replaces Visual `<C-s>`, which could send the previous selection. Normal `<C-s>` still saves and `<C-c>` still sends a code block.
+
 ### Hidden characters
 - Show spaces (`·`), tabs (`→`), non-breaking spaces (`␣`) and line ends (`↵`) in faint colours blended from each colourscheme's text and background, so the marks follow light and dark themes. Dashboards, trees, terminals, help and floats stay clean. Toggle with `<leader>Yl`; `core/whitespace.lua` owns the characters and colours.
 

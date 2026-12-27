@@ -121,7 +121,8 @@ Plugins install automatically on first launch (vim.pack). Mason prompts for lang
 | `<leader>Jrh/v/f` | Julia REPL (horizontal/vertical/float) |
 | `<leader>Jp`      | Project status                         |
 | `<leader>Ji`      | Instantiate project                    |
-| `<C-i>` / `<C-c>` / `<C-s>` | Send line, block, or selection to REPL |
+| `<C-i>`           | Send current or selected lines to REPL |
+| `<C-c>`           | Send current code block to REPL        |
 | `yic`             | Yank fenced or `# %%` code chunk       |
 
 
