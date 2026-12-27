@@ -182,6 +182,44 @@ def patch_styles(styles_root: ET.Element) -> None:
             _ensure_child(r_pr, "i")
             _ensure_child(r_pr, "iCs")
 
+    # Code blocks (SourceCode) and inline code (VerbatimChar): left-aligned, monospace,
+    # spellcheck disabled (noProof), subtle fill + left accent rule matching Typst PDF.
+    for style in styles_root.iter(_q("style")):
+        style_id = style.get(_q("styleId"))
+        if style_id == "SourceCode":
+            p_pr = _ensure_child(style, "pPr")
+            r_pr = _ensure_child(style, "rPr")
+            _set_jc(p_pr, "left")
+            _set_spacing(p_pr, before="100", after="120", line="220", line_rule="auto")
+            _ensure_child(p_pr, "keepLines")
+            ind = _ensure_child(p_pr, "ind")
+            ind.set(_q("left"), "140")
+            ind.set(_q("right"), "100")
+            p_bdr = _ensure_child(p_pr, "pBdr")
+            left_bdr = _ensure_child(p_bdr, "left")
+            left_bdr.set(_q("val"), "single")
+            left_bdr.set(_q("sz"), "12")
+            left_bdr.set(_q("space"), "8")
+            left_bdr.set(_q("color"), "3B6E8C")
+            shd = _ensure_child(p_pr, "shd")
+            shd.set(_q("val"), "clear")
+            shd.set(_q("color"), "auto")
+            shd.set(_q("fill"), "F8F9FA")
+            _set_run_fonts(r_pr, "JuliaMono", "JuliaMono")
+            sz = _ensure_child(r_pr, "sz")
+            sz.set(_q("val"), "17")
+            sz_cs = _ensure_child(r_pr, "szCs")
+            sz_cs.set(_q("val"), "17")
+            _ensure_child(r_pr, "noProof")
+        elif style_id == "VerbatimChar":
+            r_pr = _ensure_child(style, "rPr")
+            _set_run_fonts(r_pr, "JuliaMono", "JuliaMono")
+            sz = _ensure_child(r_pr, "sz")
+            sz.set(_q("val"), "19")
+            sz_cs = _ensure_child(r_pr, "szCs")
+            sz_cs.set(_q("val"), "19")
+            _ensure_child(r_pr, "noProof")
+
 
 def patch_section(document_root: ET.Element) -> None:
     """Force A4 and comfortable margins on the body section."""
