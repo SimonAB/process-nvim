@@ -24,8 +24,10 @@ local function extract_quoted(chunk, key)
 end
 
 local function extract_bracket_summary(chunk)
-	-- Fallback: first [...] content snippet, truncated cleanly
-	local body = chunk:match("%[(.-)%]")
+	-- For 2-arg `#todo[prose][note]`, prefer the second [...] (the margin note);
+	-- otherwise fall back to the first [...] or ("...") snippet.
+	local first, second = chunk:match("%[(.-)%]%s*%[(.-)%]")
+	local body = second or chunk:match("%[(.-)%]")
 	if not body then
 		body = chunk:match('%(%s*"([^"]*)"%s*%)')
 	end

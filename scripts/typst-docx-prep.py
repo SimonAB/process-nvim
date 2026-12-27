@@ -117,23 +117,36 @@ def _rewrite_macros(text: str, mode: str, comments: list[dict[str, str]]) -> str
                             j += 1
 
                 body_str = ""
+                second_body_str = None
                 if j < n and text[j] == "[":
                     res = _match_balanced(text, j, "[", "]")
                     if res is not None:
                         body_str, j = res
+                        k = j
+                        while k < n and text[k] in " \t":
+                            k += 1
+                        if kind == "todo" and k < n and text[k] == "[":
+                            res2 = _match_balanced(text, k, "[", "]")
+                            if res2 is not None:
+                                second_body_str, j = res2
 
                 tag = _extract_named_str(args_str, "tag") or "Action"
                 title = _extract_named_str(args_str, "title") or _extract_named_str(args_str, "note")
                 pos_body = _extract_positional_str(args_str) if not body_str else None
                 effective_body = body_str if body_str else (pos_body or "")
 
+                # 2-arg `#todo[prose][note]` behaves identically to `#flag(title: note)[prose]`
+                is_anchored = (kind == "flag") or (second_body_str is not None)
+                if second_body_str is not None:
+                    title = second_body_str.strip()
+
                 if mode == "clean":
-                    if kind == "flag":
+                    if is_anchored:
                         out.append(effective_body)
-                    # #todo is omitted completely in clean mode
+                    # standalone #todo is omitted completely in clean mode
                 else:
                     cid = str(len(comments) + 1)
-                    if kind == "flag":
+                    if is_anchored:
                         note_text = title if title else effective_body
                         comments.append({"id": cid, "tag": tag, "text": f"[{tag}] {note_text}"})
                         out.append(f"CMTSTART{cid}END{effective_body}CMTSTOP{cid}END")
