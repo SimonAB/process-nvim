@@ -479,6 +479,33 @@ def shrink_oversized_images(document_root: ET.Element) -> None:
         ext.set("cy", str(max(1, int(cy * scale))))
 
 
+def patch_font_table(font_table_root: ET.Element) -> None:
+    """Declare Gentium and JuliaMono fallback metadata in word/fontTable.xml so Word
+    substitutes a serif for Gentium and a fixed-width monospace font for JuliaMono
+    when collaborators do not have those fonts installed."""
+    fallbacks = {
+        "Gentium": dict(alt="Georgia", family="roman", pitch="variable"),
+        "JuliaMono": dict(alt="Consolas", family="modern", pitch="fixed"),
+    }
+    existing: dict[str, ET.Element] = {}
+    for font_el in font_table_root.findall(_q("font")):
+        name = font_el.get(_q("name"))
+        if name:
+            existing[name] = font_el
+
+    for name, meta in fallbacks.items():
+        font_el = existing.get(name)
+        if font_el is None:
+            font_el = ET.SubElement(font_table_root, _q("font"))
+            font_el.set(_q("name"), name)
+        alt = _ensure_child(font_el, "altName")
+        alt.set(_q("val"), meta["alt"])
+        fam = _ensure_child(font_el, "family")
+        fam.set(_q("val"), meta["family"])
+        pitch = _ensure_child(font_el, "pitch")
+        pitch.set(_q("val"), meta["pitch"])
+
+
 def process(path: Path) -> None:
     """Rewrite ``path`` with layout clean-ups applied."""
     with zipfile.ZipFile(path, "r") as zin:
@@ -489,6 +516,10 @@ def process(path: Path) -> None:
     body = document_root.find(_q("body"))
 
     patch_styles(styles_root)
+    if "word/fontTable.xml" in parts:
+        font_table_root = ET.fromstring(parts["word/fontTable.xml"])
+        patch_font_table(font_table_root)
+        parts["word/fontTable.xml"] = _tostring(font_table_root)
     patch_section(document_root)
     if body is not None:
         drop_leading_metadata(body)
