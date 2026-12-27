@@ -49,7 +49,7 @@ Further reading:
 | Markdown | `<Leader>Kp` preview; `<Leader>Kt…` tables |
 | Media peeks | Cursor on `![](…)` / `![[…]]` or an HTTP(S) URL |
 | Quarto | `<Leader>Qp` preview; `<Leader>QR*` render |
-| Typst | `<localleader>tp` preview; `tc` / `tw` compile and watch |
+| Typst | `<localleader>tp` preview; `tt` TOC & TODOs; `tc` / `tw` compile and watch |
 
 ### Scientific coding
 

@@ -107,7 +107,7 @@ Plugins install automatically on first launch (vim.pack). Mason prompts for lang
 | `<localleader>lv`                   | LaTeX forward search (VimTeX)                |
 | `<localleader>ll`                   | Compile LaTeX (VimTeX)                       |
 | `<localleader>lb`                   | Compile (alias of `<localleader>ll`; latexmk runs biber when needed) |
-| `<localleader>tp`–`<localleader>tw` | Typst preview / sync / `typst c` / `typst w` |
+| `<localleader>tp`–`<localleader>td` | Typst preview / sync / TOC & TODOs (`tt`) / `typst c` / `typst w` / DOCX |
 | `<leader>Kp`                        | Markdown preview                             |
 | `<leader>Ki` / `Kx` / `Ko`          | Media peek refresh / clear / open externally |
 | `<leader>Qp`                        | Quarto preview                               |

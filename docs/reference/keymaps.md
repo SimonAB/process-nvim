@@ -147,11 +147,13 @@ Buffer-local on `typ` / `typst` files (`<localleader>` is typically `\`):
 ```vim
 <localleader>tp " Toggle Typst preview (typst-preview.nvim when installed)
 <localleader>ts " Sync cursor in preview
+<localleader>tt " Toggle Typst TOC & TODO/Flag sidebar (`core.typst-toc`)
 <localleader>tc " Compile PDF (`typst compile --root …`, CLI)
 <localleader>tw " Watch file (`typst watch --root …`, ToggleTerm)
+<localleader>td " Export DOCX (`pandoc -f typst -t docx`)
 ```
 
-Project root is resolved by `core.typst-project`: `TYPST_ROOT` if set, else the nearest ancestor with `typst.toml` or `shared/typst/`, else the file’s directory. Preview and compile/watch use that root so monorepo layouts (shared packages) work without manual `--root` flags. Preview and the Typst LSP share system tinymist via `core.platform.tinymist()` (Homebrew on macOS, pacman on Linux; not Mason).
+Inside the `<localleader>tt` sidebar: `<CR>` jumps to the heading or `#flag`/`#todo` item, `o` jumps and closes, `t` toggles TODOs/Flags-only filtering, `r` refreshes, and `q`/`<Esc>` closes. Project root is resolved by `core.typst-project`: `TYPST_ROOT` if set, else the nearest ancestor with `typst.toml` or `shared/typst/`, else the file’s directory. Preview and compile/watch use that root so monorepo layouts (shared packages) work without manual `--root` flags. Preview and the Typst LSP share system tinymist via `core.platform.tinymist()` (Homebrew on macOS, pacman on Linux; not Mason).
 
 ### Markdown/Quarto
 ```vim

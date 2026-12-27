@@ -1530,6 +1530,10 @@ vim.api.nvim_create_autocmd("FileType", {
 			vim.notify("Typst preview sync not available", vim.log.levels.WARN)
 		end, { buffer = bufnr, desc = "Typst preview: Sync cursor" })
 
+		map("n", "<localleader>tt", function()
+			require("core.typst-toc").toggle(bufnr)
+		end, { buffer = bufnr, desc = "TOC & TODOs toggle" })
+
 		map("n", "<localleader>tc", typst_compile_current, { buffer = bufnr, desc = "Compile PDF (typst c)" })
 
 		map("n", "<localleader>tw", typst_watch_current, { buffer = bufnr, desc = "Watch file (typst w)" })

@@ -96,6 +96,7 @@ if ok then
 		{ "<localleader>t", group = "Typst" },
 		{ "<localleader>tp", desc = "Typst preview: Toggle" },
 		{ "<localleader>ts", desc = "Typst preview: Sync cursor" },
+		{ "<localleader>tt", desc = "TOC & TODOs toggle" },
 		{ "<localleader>tc", desc = "Compile PDF (typst c)" },
 		{ "<localleader>tw", desc = "Watch file (typst w)" },
 		{ "<localleader>td", desc = "Export DOCX (pandoc typst→docx)" },
