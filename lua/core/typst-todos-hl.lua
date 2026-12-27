@@ -6,24 +6,38 @@ local M = {}
 
 local NS = vim.api.nvim_create_namespace("typst_todos_hl")
 
+-- 7-tag editorial palette aligned with VimTeX (\edit, \add, \tighten, \clarify,
+-- \checkref, \verify, \delete), plus same-hue aliases for Action/Reframe/Citation/Check/Cut.
 local PALETTE_LIGHT = {
-	Action   = { fg = "#8f2d1c", bg = "#fae8e4" }, -- vermilion
-	Check    = { fg = "#7d430e", bg = "#faefe2" }, -- amber
-	Clarify  = { fg = "#1d4369", bg = "#e5eff8" }, -- steel blue
-	Reframe  = { fg = "#55316b", bg = "#f1eaf6" }, -- plum
-	Citation = { fg = "#14544c", bg = "#e3f3f0" }, -- teal
-	Cut      = { fg = "#3f474f", bg = "#eceff2" }, -- slate
-	Code     = { fg = "#1d4369", bg = "#e5eff8" }, -- alias
+	Edit     = { fg = "#8f2d1c", bg = "#fae8e4" }, -- red (\edit)
+	Action   = { fg = "#8f2d1c", bg = "#fae8e4" }, -- alias -> Edit
+	Add      = { fg = "#2a592c", bg = "#e6f2e6" }, -- green (\add)
+	Tighten  = { fg = "#7d430e", bg = "#faefe2" }, -- amber (\tighten)
+	Reframe  = { fg = "#7d430e", bg = "#faefe2" }, -- alias -> Tighten
+	Clarify  = { fg = "#1d4369", bg = "#e5eff8" }, -- blue (\clarify)
+	Code     = { fg = "#1d4369", bg = "#e5eff8" }, -- alias -> Clarify
+	Ref      = { fg = "#14544c", bg = "#e3f3f0" }, -- teal (\checkref)
+	Citation = { fg = "#14544c", bg = "#e3f3f0" }, -- alias -> Ref
+	Verify   = { fg = "#55316b", bg = "#f1eaf6" }, -- purple (\verify)
+	Check    = { fg = "#55316b", bg = "#f1eaf6" }, -- alias -> Verify
+	Delete   = { fg = "#3f474f", bg = "#eceff2" }, -- grey (\delete)
+	Cut      = { fg = "#3f474f", bg = "#eceff2" }, -- alias -> Delete
 }
 
 local PALETTE_DARK = {
+	Edit     = { fg = "#f0a090", bg = "#3d221e" },
 	Action   = { fg = "#f0a090", bg = "#3d221e" },
-	Check    = { fg = "#ebbf8a", bg = "#3b2d1b" },
+	Add      = { fg = "#9cd69f", bg = "#1f3320" },
+	Tighten  = { fg = "#ebbf8a", bg = "#3b2d1b" },
+	Reframe  = { fg = "#ebbf8a", bg = "#3b2d1b" },
 	Clarify  = { fg = "#99c2e8", bg = "#1e2e3d" },
-	Reframe  = { fg = "#cfa9e6", bg = "#30223a" },
-	Citation = { fg = "#8ad6cb", bg = "#1b3430" },
-	Cut      = { fg = "#b4bec7", bg = "#2a2f35" },
 	Code     = { fg = "#99c2e8", bg = "#1e2e3d" },
+	Ref      = { fg = "#8ad6cb", bg = "#1b3430" },
+	Citation = { fg = "#8ad6cb", bg = "#1b3430" },
+	Verify   = { fg = "#cfa9e6", bg = "#30223a" },
+	Check    = { fg = "#cfa9e6", bg = "#30223a" },
+	Delete   = { fg = "#b4bec7", bg = "#2a2f35" },
+	Cut      = { fg = "#b4bec7", bg = "#2a2f35" },
 }
 
 local function hl_group_for(tag)

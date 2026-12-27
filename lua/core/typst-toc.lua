@@ -8,13 +8,19 @@ local TOC_BUF_NAME = "Typst TOC"
 local NS = vim.api.nvim_create_namespace("typst_toc")
 
 local TAG_HL = {
+	Edit = "TypstTodoEdit",
 	Action = "TypstTodoAction",
-	Check = "TypstTodoCheck",
-	Clarify = "TypstTodoClarify",
+	Add = "TypstTodoAdd",
+	Tighten = "TypstTodoTighten",
 	Reframe = "TypstTodoReframe",
-	Citation = "TypstTodoCitation",
-	Cut = "TypstTodoCut",
+	Clarify = "TypstTodoClarify",
 	Code = "TypstTodoCode",
+	Ref = "TypstTodoRef",
+	Citation = "TypstTodoCitation",
+	Verify = "TypstTodoVerify",
+	Check = "TypstTodoCheck",
+	Delete = "TypstTodoDelete",
+	Cut = "TypstTodoCut",
 }
 
 local function extract_quoted(chunk, key)
