@@ -99,7 +99,8 @@ if ok then
 		{ "<localleader>tt", desc = "TOC & TODOs toggle" },
 		{ "<localleader>tc", desc = "Compile PDF (typst c)" },
 		{ "<localleader>tw", desc = "Watch file (typst w)" },
-		{ "<localleader>td", desc = "Export DOCX (pandoc typst→docx)" },
+		{ "<localleader>td", desc = "Export DOCX (with Word comments)" },
+		{ "<localleader>tD", desc = "Export clean DOCX (no TODOs)" },
 	})
 
 	-- Clarify descriptor for built-in gx without changing its mapping

@@ -617,8 +617,12 @@ end
 
 ---Export the current Typst file to Word via Pandoc (`pandoc -f typst -t docx`).
 ---Uses `references.bib` or `<basename>.bib` beside the source when present.
+---Preprocesses `@local/margin-todos` (`#flag`/`#todo`) via `scripts/typst-docx-prep.py`:
+---  mode = "comments" -> preserves prose and converts `#flag`/`#todo` to native Word margin comments
+---  mode = "clean"    -> unwraps `#flag` to plain prose and strips `#todo` items (submission-ready)
 ---Prefers `scripts/typst-reference.docx` and runs `typst-docx-layout.py` afterwards.
-local function typst_export_docx_current()
+local function typst_export_docx_current(mode)
+	mode = mode or "comments"
 	local current_file = vim.fn.expand("%:p")
 	if current_file == "" then
 		vim.notify("No file is currently open", vim.log.levels.ERROR)
@@ -635,11 +639,59 @@ local function typst_export_docx_current()
 		return
 	end
 
-	local out_file = vim.fn.fnamemodify(current_file, ":r") .. ".docx"
+	local suffix = mode == "clean" and "_clean.docx" or ".docx"
+	local out_file = vim.fn.fnamemodify(current_file, ":r") .. suffix
 	local dir = vim.fn.fnamemodify(current_file, ":p:h")
+	local base = vim.fn.fnamemodify(current_file, ":t:r")
 	local nvim_config = vim.fn.stdpath("config")
 	local reference_doc = nvim_config .. "/scripts/typst-reference.docx"
 	local layout_script = nvim_config .. "/scripts/typst-docx-layout.py"
+	local prep_script = nvim_config .. "/scripts/typst-docx-prep.py"
+	local comments_filter = nvim_config .. "/scripts/typst-docx-comments.lua"
+
+	local input_for_pandoc = current_file
+	local tmp_typ = dir .. "/._pandoc_" .. base .. ".typ"
+	local tmp_json = dir .. "/._pandoc_" .. base .. "_comments.json"
+	local tmp_manifest = dir .. "/._pandoc_" .. base .. "_temps.txt"
+	local used_prep = false
+
+	if vim.fn.filereadable(prep_script) == 1 and vim.fn.executable("python3") == 1 then
+		local prep_cmd = {
+			"python3",
+			prep_script,
+			current_file,
+			tmp_typ,
+			"--mode",
+			mode,
+			"--comments-json",
+			tmp_json,
+			"--temps-manifest",
+			tmp_manifest,
+		}
+		local res = vim.system(prep_cmd, { text = true }):wait()
+		if res.code == 0 and vim.fn.filereadable(tmp_typ) == 1 then
+			input_for_pandoc = tmp_typ
+			used_prep = true
+		else
+			vim.notify("typst-docx-prep.py failed: " .. (res.stderr or ""), vim.log.levels.WARN)
+		end
+	end
+
+	local function cleanup_temps()
+		if not used_prep then
+			return
+		end
+		pcall(vim.fn.delete, tmp_typ)
+		pcall(vim.fn.delete, tmp_json)
+		if vim.fn.filereadable(tmp_manifest) == 1 then
+			for _, line in ipairs(vim.fn.readfile(tmp_manifest)) do
+				if line ~= "" then
+					pcall(vim.fn.delete, line)
+				end
+			end
+			pcall(vim.fn.delete, tmp_manifest)
+		end
+	end
 
 	local cmd = {
 		"pandoc",
@@ -647,10 +699,14 @@ local function typst_export_docx_current()
 		"typst",
 		"-t",
 		"docx",
-		current_file,
+		input_for_pandoc,
 		"-o",
 		out_file,
 	}
+
+	if used_prep and mode == "comments" and vim.fn.filereadable(comments_filter) == 1 then
+		table.insert(cmd, "--lua-filter=" .. comments_filter)
+	end
 
 	if vim.fn.filereadable(reference_doc) == 1 then
 		table.insert(cmd, "--reference-doc=" .. reference_doc)
@@ -668,29 +724,32 @@ local function typst_export_docx_current()
 		end
 	end
 
-	vim.fn.jobstart(cmd, {
+	local job_opts = {
 		cwd = dir,
+		env = (used_prep and mode == "comments") and { TYPST_DOCX_COMMENTS_JSON = tmp_json } or nil,
 		on_exit = function(_, exit_code)
+			cleanup_temps()
 			if exit_code ~= 0 then
 				vim.notify("Failed to export DOCX (pandoc exit " .. exit_code .. ")", vim.log.levels.ERROR)
 				return
 			end
 
+			local label = mode == "clean" and "Clean DOCX" or "DOCX (with Word comments)"
 			if vim.fn.filereadable(layout_script) == 1 and vim.fn.executable("python3") == 1 then
 				vim.fn.jobstart({ "python3", layout_script, out_file }, {
 					on_exit = function(_, layout_code)
 						if layout_code == 0 then
-							vim.notify("DOCX exported (laid out): " .. out_file, vim.log.levels.INFO)
+							vim.notify(label .. " exported: " .. out_file, vim.log.levels.INFO)
 						else
 							vim.notify(
-								"DOCX exported, but layout clean-up failed: " .. out_file,
+								label .. " exported, but layout clean-up failed: " .. out_file,
 								vim.log.levels.WARN
 							)
 						end
 					end,
 				})
 			else
-				vim.notify("DOCX exported: " .. out_file, vim.log.levels.INFO)
+				vim.notify(label .. " exported: " .. out_file, vim.log.levels.INFO)
 			end
 		end,
 		on_stderr = function(_, data)
@@ -701,7 +760,9 @@ local function typst_export_docx_current()
 				end
 			end
 		end,
-	})
+	}
+
+	vim.fn.jobstart(cmd, job_opts)
 end
 
 -- ============================================================================
@@ -1538,9 +1599,18 @@ vim.api.nvim_create_autocmd("FileType", {
 
 		map("n", "<localleader>tw", typst_watch_current, { buffer = bufnr, desc = "Watch file (typst w)" })
 
-		map("n", "<localleader>td", typst_export_docx_current, {
+		map("n", "<localleader>td", function()
+			typst_export_docx_current("comments")
+		end, {
 			buffer = bufnr,
-			desc = "Export DOCX (pandoc typst→docx)",
+			desc = "Export DOCX (with Word comments)",
+		})
+
+		map("n", "<localleader>tD", function()
+			typst_export_docx_current("clean")
+		end, {
+			buffer = bufnr,
+			desc = "Export clean DOCX (no TODOs)",
 		})
 	end,
 })

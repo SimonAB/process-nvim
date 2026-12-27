@@ -150,7 +150,8 @@ Buffer-local on `typ` / `typst` files (`<localleader>` is typically `\`):
 <localleader>tt " Toggle Typst TOC & TODO/Flag sidebar (`core.typst-toc`)
 <localleader>tc " Compile PDF (`typst compile --root …`, CLI)
 <localleader>tw " Watch file (`typst watch --root …`, ToggleTerm)
-<localleader>td " Export DOCX (`pandoc -f typst -t docx`)
+<localleader>td " Export DOCX with native Word margin comments (`#flag`/`#todo`)
+<localleader>tD " Export clean submission DOCX (`_clean.docx`, TODOs stripped)
 ```
 
 Inside the `<localleader>tt` sidebar: `<CR>` jumps to the heading or `#flag`/`#todo` item, `o` jumps and closes, `t` toggles TODOs/Flags-only filtering, `r` refreshes, and `q`/`<Esc>` closes. Project root is resolved by `core.typst-project`: `TYPST_ROOT` if set, else the nearest ancestor with `typst.toml` or `shared/typst/`, else the file’s directory. Preview and compile/watch use that root so monorepo layouts (shared packages) work without manual `--root` flags. Preview and the Typst LSP share system tinymist via `core.platform.tinymist()` (Homebrew on macOS, pacman on Linux; not Mason).
