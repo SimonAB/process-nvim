@@ -134,9 +134,16 @@ local function render_toc(toc_buf, src_buf, todos_only)
 	end
 
 	local mode_label = todos_only and "TODOs & Flags only" or "Headings + TODOs"
+	local nbsp = "\u{00A0}"
 	local out = {
 		"Typst TOC (" .. mode_label .. ")",
-		"CR:jump  o:jump+close  t:filter  r:refresh  q:close",
+		table.concat({
+			"[CR]" .. nbsp .. "jump",
+			"[o]" .. nbsp .. "jump+close",
+			"[t]" .. nbsp .. "filter",
+			"[r]" .. nbsp .. "refresh",
+			"[q]" .. nbsp .. "close",
+		}, "  "),
 		string.rep("─", 42),
 	}
 	local line_map = {}
