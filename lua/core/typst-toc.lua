@@ -150,7 +150,7 @@ local function render_toc(toc_buf, src_buf, todos_only)
 		table.concat({
 			"[CR]" .. nbsp .. "jump",
 			"[o]" .. nbsp .. "jump+close",
-			"[t]" .. nbsp .. "filter",
+			"[t]" .. nbsp .. "todos",
 			"[r]" .. nbsp .. "refresh",
 			"[q]" .. nbsp .. "close",
 		}, "  "),
