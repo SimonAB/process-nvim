@@ -144,8 +144,82 @@ else
 	vim.notify("❌ Mason not available - LSP server management will be limited", vim.log.levels.WARN)
 end
 
+---Tell Tinymist which document is active without pinning the project entry point.
+---Implicit focus on semantic token requests can replace lint results just after a save.
+---@param args table Autocommand event
+local function focus_typst_document(args)
+	local bufnr = args.buf
+	if not vim.api.nvim_buf_is_valid(bufnr) or bufnr ~= vim.api.nvim_get_current_buf() then
+		return
+	end
+	if vim.bo[bufnr].filetype ~= "typst" then
+		return
+	end
+
+	local client = vim.lsp.get_clients({ bufnr = bufnr, name = "tinymist" })[1]
+	if not client or (args.event == "LspAttach" and args.data.client_id ~= client.id) then
+		return
+	end
+	local path = vim.api.nvim_buf_get_name(bufnr)
+	local provider = client.server_capabilities.executeCommandProvider
+	if path ~= "" and provider and vim.tbl_contains(provider.commands or {}, "tinymist.focusMain") then
+		client:exec_cmd({
+			command = "tinymist.focusMain",
+			title = "Focus Typst document",
+			arguments = { path },
+		}, { bufnr = bufnr })
+	end
+end
+
 -- Mason LSP Config integration (deferred for performance)
 vim.defer_fn(function()
+	-- Restrict Harper before Mason enables installed servers for all their default filetypes.
+	vim.lsp.config("harper_ls", {
+		filetypes = {
+			"typst", "markdown", "text", "tex", "plaintex", "quarto", "rmd", "asciidoc",
+		},
+		-- Harper's Markdown parser skips fenced code in computational documents.
+		get_language_id = function(_, filetype)
+			if filetype == "quarto" or filetype == "rmd" then
+				return "markdown"
+			end
+			return filetype
+		end,
+		on_attach = function(client, bufnr)
+			local ok, proofreading = pcall(require, "core.proofreading")
+			if ok then
+				proofreading.attach(client, bufnr)
+			else
+				vim.notify(tostring(proofreading), vim.log.levels.WARN)
+			end
+		end,
+		settings = {
+			["harper-ls"] = {
+				dialect = "British",
+				diagnosticSeverity = "hint",
+				isolateEnglish = true,
+				linters = {
+					-- Native spell owns spelling and the personal dictionaries.
+					SpellCheck = false,
+					-- Leave sentence length, punctuation and capitalisation to the author.
+					LongSentences = false,
+					SentenceCapitalization = false,
+					CommaFixes = false,
+					OxfordComma = false,
+					-- Avoid guesses about scientific compounds, count nouns and inline markup.
+					DisjointPrefixes = false,
+					SplitWords = false,
+					MassNouns = false,
+					OrthographicConsistency = false,
+					MissingTo = false,
+					ToTwoToo = false,
+				},
+				-- Harper writes plain text. Keep its additions separate from Vim's spell files.
+				userDictPath = vim.fs.joinpath(vim.fn.stdpath("data"), "harper-science.txt"),
+			},
+		},
+	})
+
 	local ok_mason_lspconfig, mason_lspconfig = pcall(require, "mason-lspconfig")
 	if ok_mason_lspconfig then
 		mason_lspconfig.setup({
@@ -265,7 +339,21 @@ vim.defer_fn(function()
 	-- Typst LSP: system tinymist only (independent of Mason). See core.platform.tinymist().
 	local tinymist_bin = require("core.platform").tinymist()
 	if tinymist_bin then
-		vim.lsp.config("tinymist", { cmd = { tinymist_bin } })
+		vim.lsp.config("tinymist", {
+			cmd = { tinymist_bin },
+			-- Tinymist selects its lint schedule when the server starts.
+			init_options = {
+				lint = { enabled = true, when = "onSave" },
+				formatterMode = "typstyle",
+				-- Preserve authored line breaks when formatting with <leader>Lf.
+				formatterProseWrap = "none",
+			},
+		})
+		vim.api.nvim_create_autocmd({ "LspAttach", "BufEnter", "BufFilePost" }, {
+			group = vim.api.nvim_create_augroup("TypstDocumentFocus", { clear = true }),
+			desc = "Keep Tinymist focused on the active Typst document",
+			callback = focus_typst_document,
+		})
 		vim.lsp.enable("tinymist")
 	end
 end, 500) -- Defer LSP setup for better startup performance

@@ -204,7 +204,11 @@ K                    " Show documentation
 " Typst
 \tp                  " Toggle preview
 \tc                  " Compile PDF
+<Space>Lf            " Format with Typstyle
+gra                  " Show code actions for the text under the cursor
 ```
+
+Tinymist checks Typst code on save.
 
 ### Julia Development
 
@@ -251,6 +255,11 @@ Academic workflow servers:
 - **Markdown**: marksman
 
 ### Spell Checking
+
+Run `:MasonInstall harper-ls` once for local British English grammar hints.
+In [writing buffers](./reference/keymaps#proofreading), use `]s` and `[s` to visit
+spelling mistakes and grammar hints together. Press `z=` for Harper corrections on a
+grammar hint or Neovim spelling suggestions elsewhere.
 
 ```vim
 <Space>Ys            " Toggle spell check

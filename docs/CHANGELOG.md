@@ -2,6 +2,12 @@
 
 ## [Latest] - Neovim 0.13-dev adoption
 
+### Proofreading
+- Use `z=` for Harper corrections inside a grammar hint and native spelling suggestions elsewhere.
+- Navigate spelling mistakes and Harper hints together with `]s` and `[s` in Typst, Markdown, plain text, TeX, Quarto, R Markdown and AsciiDoc.
+- Run Tinymist lint checks on save and format on demand with `<Space>Lf`. Keep the active document in focus so semantic highlighting does not clear lint warnings.
+- Support optional local British English grammar hints with `:MasonInstall harper-ls`. Neovim retains spelling and both personal dictionaries.
+
 ### Julia REPL
 - `<C-i>` now sends the current line or the lines in the active Visual selection and advances the cursor. This replaces Visual `<C-s>`, which could send the previous selection. Normal `<C-s>` still saves and `<C-c>` still sends a code block.
 

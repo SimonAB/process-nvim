@@ -142,7 +142,33 @@ VimTeX provides comprehensive default keymaps (see `:help vimtex-default-mapping
 
 **Note**: Compilation uses VimTeX’s latexmk backend with LuaLaTeX. `\ll` toggles continuous compilation; `\lb` runs one build and exits. Both allow latexmk to rerun LaTeX and biber/bibtex as needed to resolve references. Auxiliary files are written beside the `.tex` (same as texlab `auxDirectory = "."`).
 
+### Proofreading
+
+For local grammar hints, install [Harper](https://writewithharper.com/docs/integrations/language-server)
+with `:MasonInstall harper-ls`. Harper checks British English in Typst, Markdown, plain text,
+LaTeX, plain TeX and AsciiDoc. Quarto and R Markdown use Harper's Markdown parser. Language detection is approximate.
+Harper skips sentence-length advice, comma preferences and several rules that misread scientific terms and markup. It still checks articles, repeated words and constructions such as “could of”.
+
+Use `]s` and `[s` to move between spelling mistakes and Harper hints in document order.
+Press `z=` anywhere inside a Harper hint to review its corrections. Elsewhere,
+`z=` opens Neovim's spelling suggestions. Use `gra` for all code actions
+and `]d` and `[d` for all diagnostics,
+including Typst compiler and lint warnings.
+To pause proofreading for the current session, run `:lua vim.lsp.enable("harper_ls", false)`.
+Use `true` to resume.
+
+Use `zg` to add a term to Neovim's spelling dictionary.
+`<Space>Yse` selects British English and `<Space>Ysf` selects French. Harper's
+`SpellCheck` rule is disabled to avoid duplicate suggestions. Its separate
+`harper-science.txt` dictionary lives in Neovim's data directory and does not
+automatically track additions made with `zg`.
+
 ### Typst
+
+[Tinymist](https://myriad-dreamin.github.io/tinymist/feature/linting.html) checks code on save.
+Press `<Space>Lf` to format the buffer with its built-in Typstyle formatter. Prose wrapping
+is off, so you can keep deliberate line breaks. Saving alone does not run the formatter.
+
 Buffer-local on `typ` / `typst` files (`<localleader>` is typically `\`):
 ```vim
 <localleader>tp " Toggle Typst preview (typst-preview.nvim when installed)
