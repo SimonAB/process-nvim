@@ -48,8 +48,8 @@ MARGIN = {
     "footer": "708",
     "gutter": "0",
 }
-# Cap inline images (~4.5 cm wide).
-MAX_IMAGE_CX = 2551180
+# Cap inline images at 16 cm, leaving 1 cm spare within the A4 text area.
+MAX_IMAGE_CX = 5760000
 
 HEBREW_RE = re.compile(r"[\u0590-\u05FF]+(?:\s+[\u0590-\u05FF]+)*")
 LATIN_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]")
@@ -431,10 +431,10 @@ def centre_title_region(body: ET.Element) -> None:
 
 
 def emphasise_table_headers(document_root: ET.Element) -> None:
-    """Bold the first row of each table and add light cell shading."""
+    """Bold the first row of each multi-row data table and add light cell shading."""
     for table in document_root.iter(_q("tbl")):
         rows = table.findall(_q("tr"))
-        if not rows:
+        if len(rows) < 2:
             continue
         for cell in rows[0].findall(_q("tc")):
             tc_pr = _ensure_child(cell, "tcPr")
@@ -447,6 +447,28 @@ def emphasise_table_headers(document_root: ET.Element) -> None:
                     r_pr = _ensure_child(run, "rPr")
                     _ensure_child(r_pr, "b")
                     _ensure_child(r_pr, "bCs")
+
+
+def _centre_standalone_drawings(body: ET.Element) -> None:
+    """Centre paragraphs that contain only a figure drawing."""
+    for p in body.findall(_q("p")):
+        if _has_drawing(p) and not _para_text(p).strip():
+            p_pr = _ensure_child(p, "pPr")
+            _set_jc(p_pr, "center")
+            _set_spacing(p_pr, before="120", after="60")
+
+
+def _left_align_preamble(body: ET.Element) -> None:
+    """Left-align long preamble paragraphs (title, affiliations, correspondence)
+    before the first Heading1/Heading2 so full justification does not stretch lines."""
+    for p in body.findall(_q("p")):
+        style = _para_style(p)
+        if style in {"Heading1", "Heading2"}:
+            break
+        text = _para_text(p).strip()
+        if text and len(text) > 120:
+            p_pr = _ensure_child(p, "pPr")
+            _set_jc(p_pr, "left")
 
 
 def shrink_oversized_images(document_root: ET.Element) -> None:
@@ -525,6 +547,8 @@ def process(path: Path) -> None:
         drop_leading_metadata(body)
         repair_export_artefacts(body)
         centre_title_region(body)
+        _left_align_preamble(body)
+        _centre_standalone_drawings(body)
     emphasise_table_headers(document_root)
     shrink_oversized_images(document_root)
 

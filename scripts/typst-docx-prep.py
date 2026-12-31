@@ -228,6 +228,38 @@ def _patch_local_template_imports(text: str, src_dir: Path, created_temps: list[
     return re.sub(r'#import\s+"([^"]+)"', repl, text)
 
 
+def _resolve_typst_crossrefs(text: str) -> str:
+    """Resolve Typst @fig:*, @tbl:*, and @eq:* cross-references to numbered labels
+    (Figure N, Table N, Equation N) before Pandoc runs, since Pandoc's typst-hs
+    reader leaves them as unresolved `[fig:id]` links."""
+    names = {"fig": "Figure", "tbl": "Table", "eq": "Equation"}
+    counts = dict.fromkeys(names, 0)
+    mapping: dict[str, str] = {}
+
+    # Scan labels in document order: <fig:...>, <tbl:...>, <eq:...>
+    for m in re.finditer(r"<((?:fig|tbl|eq):[A-Za-z0-9_.-]+)>", text):
+        label = m.group(1)
+        if label in mapping:
+            continue
+        kind = label.split(":", 1)[0]
+        counts[kind] += 1
+        mapping[label] = f"{names[kind]} {counts[kind]}"
+
+    if not mapping:
+        return text
+
+    def repl(m: re.Match[str]) -> str:
+        label = m.group(1)
+        return mapping.get(label, m.group(0))
+
+    return re.sub(r"@((?:fig|tbl|eq):[A-Za-z0-9_.-]+)\b", repl, text)
+
+
+def _normalise_word_math(text: str) -> str:
+    """Keep both strokes of the independence relation in Word's math font."""
+    return re.sub(r"\$[^$]+\$", lambda m: m.group().replace("⫫", "⊥⊥"), text)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("input_typ", type=Path)
@@ -243,6 +275,8 @@ def main() -> int:
     cleaned = _strip_margin_todo_boilerplate(raw)
     cleaned = _strip_context_blocks(cleaned)
     cleaned = _rewrite_macros(cleaned, args.mode, comments)
+    cleaned = _resolve_typst_crossrefs(cleaned)
+    cleaned = _normalise_word_math(cleaned)
     cleaned = _patch_local_template_imports(cleaned, args.input_typ.parent, created_temps)
 
     args.output_typ.write_text(cleaned, encoding="utf-8")
