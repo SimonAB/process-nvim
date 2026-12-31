@@ -567,19 +567,27 @@ local function typst_compile_current()
 	end
 
 	local root, rel_input = typst_project.root_and_input(current_file)
-	local cmd = string.format('typst compile --root "%s" "%s"', root, rel_input)
+	local cmd = { "typst", "compile", "--root", root, rel_input }
+	local stderr_lines = {}
 
 	vim.fn.jobstart(cmd, {
+		stderr_buffered = true,
+		on_stderr = function(_, data)
+			if not data then
+				return
+			end
+			for _, line in ipairs(data) do
+				if line ~= "" then
+					table.insert(stderr_lines, line)
+				end
+			end
+		end,
 		on_exit = function(_, exit_code)
 			if exit_code == 0 then
 				vim.notify("PDF compiled successfully", vim.log.levels.INFO)
 			else
-				vim.notify("Failed to compile PDF", vim.log.levels.ERROR)
-			end
-		end,
-		on_stderr = function(_, data)
-			if data and #data > 0 then
-				vim.notify("Typst compilation error: " .. table.concat(data, " "), vim.log.levels.ERROR)
+				local details = #stderr_lines > 0 and (": " .. table.concat(stderr_lines, "\n")) or ""
+				vim.notify("Typst compilation failed" .. details, vim.log.levels.ERROR)
 			end
 		end,
 	})
@@ -1630,6 +1638,23 @@ vim.api.nvim_create_autocmd("FileType", {
 		})
 	end,
 })
+
+-- Backfill filetype keymaps for buffers already loaded before this deferred module ran
+-- (e.g. files opened directly on startup like `nvim file.typ` or `nvim paper.tex`).
+for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+	if vim.api.nvim_buf_is_loaded(bufnr) then
+		local ft = vim.bo[bufnr].filetype
+		if ft ~= "" then
+			vim.api.nvim_buf_call(bufnr, function()
+				vim.api.nvim_exec_autocmds("FileType", {
+					group = filetype_keymaps_group,
+					pattern = ft,
+					modeline = false,
+				})
+			end)
+		end
+	end
+end
 
 -- Obsidian
 map("n", "<leader>On", obsidian_operation("new_note"), { desc = "New Obsidian note" })
