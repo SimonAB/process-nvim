@@ -256,6 +256,8 @@ Academic workflow servers:
 
 ### Spell Checking
 
+Prose buffers (`typst`, `markdown`, `tex`, `quarto`, `text`, `asciidoc`, etc.) automatically detect British English (`en_gb`) or French (`fr`) on open and switch both `spelllang` and the matching personal dictionary buffer-locally. Run `:SpellLangDetect` to re-run detection, or override manually for the current buffer:
+
 Run `:MasonInstall harper-ls` once for local British English grammar hints.
 In [writing buffers](./reference/keymaps#proofreading), use `]s` and `[s` to visit
 spelling mistakes and grammar hints together. Press `z=` for Harper corrections on a
@@ -263,8 +265,8 @@ grammar hint or Neovim spelling suggestions elsewhere.
 
 ```vim
 <Space>Ys            " Toggle spell check
-<Space>Yse           " Set spell language to English (British)
-<Space>Ysf           " Set spell language to French
+<Space>Yse           " Override spell language to English (British)
+<Space>Ysf           " Override spell language to French
 ```
 
 ## LaTeX Workflow Setup

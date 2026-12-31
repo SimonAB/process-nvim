@@ -3,6 +3,8 @@
 ## [Latest] - Neovim 0.13-dev adoption
 
 ### Proofreading
+- Automatically detect British English (`en_gb`) or French (`fr`) in prose buffers (`core/spell-lang-detect.lua`) from explicit YAML/Typst/LaTeX declarations or stopword, elision, and diacritic scoring, setting `spelllang` and `spellfile` buffer-locally. `<leader>Yse` and `<leader>Ysf` now apply sticky buffer-local overrides; `:SpellLangDetect` re-runs detection.
+- Backfill deferred `FiletypeKeymaps` autocmds in `lua/keymaps-plugins.lua` for buffers already loaded at startup so opening `.typ` or `.tex` files directly from the command line binds `<localleader>t*` and `<localleader>l*` immediately, and clean up `typst compile` job stderr handling.
 - Use `z=` for Harper corrections inside a grammar hint and native spelling suggestions elsewhere.
 - Navigate spelling mistakes and Harper hints together with `]s` and `[s` in Typst, Markdown, plain text, TeX, Quarto, R Markdown and AsciiDoc.
 - Run Tinymist lint checks on save and format on demand with `<Space>Lf`. Keep the active document in focus so semantic highlighting does not clear lint warnings.

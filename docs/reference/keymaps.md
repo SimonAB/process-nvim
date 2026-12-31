@@ -158,7 +158,11 @@ To pause proofreading for the current session, run `:lua vim.lsp.enable("harper_
 Use `true` to resume.
 
 Use `zg` to add a term to Neovim's spelling dictionary.
-`<Space>Yse` selects British English and `<Space>Ysf` selects French. Harper's
+`core.spell-lang-detect` automatically detects British English (`en_gb`) or French (`fr`)
+for prose buffers from explicit document declarations (YAML `lang`, Typst `#set text(lang: …)`,
+LaTeX `babel`/`polyglossia`) or stopword/elision scoring, setting `spelllang` and `spellfile`
+buffer-locally. `<Space>Yse` and `<Space>Ysf` override the language for the current buffer
+(pinned against re-detection), and `:SpellLangDetect` re-runs detection. Harper's
 `SpellCheck` rule is disabled to avoid duplicate suggestions. Its separate
 `harper-science.txt` dictionary lives in Neovim's data directory and does not
 automatically track additions made with `zg`.

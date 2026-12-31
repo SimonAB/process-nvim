@@ -78,6 +78,7 @@ nvim/
 │   │   ├── plugin-loader.lua
 │   │   ├── plugin-manager.lua
 │   │   ├── plugin-reload.lua
+│   │   ├── spell-lang-detect.lua
 │   │   ├── theme-manager.lua
 │   │   ├── theme-picker.lua
 │   │   └── typst-project.lua

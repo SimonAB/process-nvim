@@ -175,6 +175,7 @@ See [Keymaps Reference](docs/reference/keymaps.md).
 │   │   ├── rex-colorscheme.lua   # Rex palette → highlight groups
 │   │   ├── rex-follow.lua        # Follow the Rex pane theme (OSC queries)
 │   │   ├── rex-index.lua         # Generated: Rex theme colours for matching
+│   │   ├── spell-lang-detect.lua # Auto-detect EN-GB / FR spell language
 │   │   ├── theme-manager.lua
 │   │   ├── theme-picker.lua
 │   │   └── typst-project.lua
