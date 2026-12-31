@@ -71,6 +71,12 @@ if typst_hl_ok then
 	typst_hl.setup()
 end
 
+-- Auto-detect British English / French spell language for prose buffers.
+local spell_detect_ok, spell_detect = pcall(require, "core.spell-lang-detect")
+if spell_detect_ok then
+	spell_detect.setup()
+end
+
 -- Keymaps are split to keep startup fast and predictable:
 -- - `keymaps-core` contains only plugin-independent mappings and is safe to load immediately.
 -- - `keymaps-plugins` contains mappings which call into plugins (Telescope, Mason, etc.).

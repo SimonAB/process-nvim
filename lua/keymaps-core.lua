@@ -122,25 +122,30 @@ end, { desc = "Toggle hidden characters" })
 
 map("n", "<leader>Ys", "<cmd>set spell!<CR>", { desc = "Toggle spell check" })
 map("n", "<leader>Yse", function()
+	local ok, spell_detect = pcall(require, "core.spell-lang-detect")
+	if ok then
+		spell_detect.set_language(0, "en_gb", { manual = true, enable_spell = true, notify = true })
+		return
+	end
 	local config_dir = vim.fn.stdpath("config")
-
-	-- Disable first to clear spell cache, then re-enable with the new language.
-	vim.cmd("set nospell")
-	vim.opt.spellfile = config_dir .. "/private/spell/en.utf-8.add"
-	vim.cmd("set spelllang=en_gb")
-	vim.cmd("set spell")
-
+	vim.cmd("setlocal nospell")
+	vim.bo.spelllang = "en_gb"
+	vim.bo.spellfile = config_dir .. "/private/spell/en.utf-8.add"
+	vim.cmd("setlocal spell")
 	vim.notify("Spell language: English (British)", vim.log.levels.INFO)
 end, { desc = "Spell: English (British)" })
 
 map("n", "<leader>Ysf", function()
+	local ok, spell_detect = pcall(require, "core.spell-lang-detect")
+	if ok then
+		spell_detect.set_language(0, "fr", { manual = true, enable_spell = true, notify = true })
+		return
+	end
 	local config_dir = vim.fn.stdpath("config")
-
-	vim.cmd("set nospell")
-	vim.opt.spellfile = config_dir .. "/private/spell/fr.utf-8.add"
-	vim.cmd("set spelllang=fr")
-	vim.cmd("set spell")
-
+	vim.cmd("setlocal nospell")
+	vim.bo.spelllang = "fr"
+	vim.bo.spellfile = config_dir .. "/private/spell/fr.utf-8.add"
+	vim.cmd("setlocal spell")
 	vim.notify("Spell language: French", vim.log.levels.INFO)
 end, { desc = "Spell: French" })
 
